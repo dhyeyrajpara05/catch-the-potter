@@ -60,3 +60,7 @@ npm run build
 ---
 
 An unofficial, non-commercial student event with original artwork. Not affiliated with or endorsed by the owners of Harry Potter.
+
+## Slow computers
+
+The site switches to a lighter version by itself when there is no graphics card. To choose, add `?lite=1` (light) or `?lite=0` (full) after the address. News is never held up by the owl: the paper lands within about 7 seconds even on a very slow machine.

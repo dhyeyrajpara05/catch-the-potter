@@ -3,6 +3,8 @@
 @import "@fontsource/alegreya/400.css";
 @import "@fontsource/alegreya/500.css";
 @import "@fontsource/alegreya/700.css";
+@import "@fontsource/im-fell-english-sc/400.css";
+@import "@fontsource/im-fell-double-pica/400.css";
 @import "@fontsource/ibm-plex-mono/400.css";
 @import "@fontsource/ibm-plex-mono/600.css";
 
@@ -75,6 +77,16 @@
 .night .bg-white { background-color: rgb(255 240 205 / .06); } .night .bg-kelp-100 { background-color: rgb(80 140 70 / .20); } .night .bg-coral-100 { background-color: rgb(180 50 35 / .24); } .night .bg-aqua-200 { background-color: rgb(var(--trim) / .10); }
 .night .bg-white, .night .bg-kelp-100, .night .bg-coral-100, .night .bg-aqua-200 { --ink: 236 224 198; --good: 143 205 130; --bad: 240 128 108; }
 :where(.bg-brass, .bg-white, .bg-kelp-100, .bg-coral-100, .bg-brass-100, .bg-aqua-200, .hud), button:where(.bg-brass, .bg-white, .bg-kelp-100, .bg-coral-100, .bg-brass-100, .bg-aqua-200, .hud), a:where(.bg-brass, .bg-white, .bg-kelp-100, .bg-coral-100, .bg-brass-100, .bg-aqua-200, .hud), input:where(.bg-brass, .bg-white, .bg-kelp-100, .bg-coral-100, .bg-brass-100, .bg-aqua-200, .hud) { color: rgb(var(--ink)); }
+/* Newsprint: greyer and rougher than parchment, set in seventeenth-century types. */
+.newsprint { --ink: 34 27 18; --good: 38 84 32; --bad: 122 24 16; --amber: 98 64 8; color: rgb(var(--ink)); position: relative; background: linear-gradient(90deg, rgb(60 44 18 / .20), transparent 5% 95%, rgb(60 44 18 / .22)), linear-gradient(transparent 49.7%, rgb(50 36 14 / .20) 50%, rgb(255 250 230 / .28) 50.3%, transparent 51.4%), var(--fibre), #D8CBA8; box-shadow: 0 24px 60px -18px rgb(0 0 0 / .95), inset 0 0 70px rgb(92 66 24 / .32); }
+.masthead { font-family: "IM Fell English SC", serif; line-height: .95; letter-spacing: -.01em; color: #1c150c; }
+.headline { font-family: "IM Fell Double Pica", serif !important; font-weight: 400 !important; line-height: 1.02; letter-spacing: -.005em !important; color: #1c150c; text-wrap: balance; }
+.dateline { border-block: 3px double rgb(59 47 30 / .8); padding: 3px 2px; font-style: italic; }
+.dropcap::first-letter { font-family: "IM Fell English SC", serif; float: left; font-size: 3.5em; line-height: .78; padding: .06em .09em 0 0; }
+/* A photograph that moves: the live scene, printed in silver and sepia. */
+.photo { overflow: hidden; border: 1px solid #2a2116; box-shadow: inset 0 0 0 5px #cabb95, 0 0 0 4px #cabb95; background: #1b1712; }
+.photo canvas { filter: grayscale(1) sepia(.42) contrast(1.22) brightness(1.5); }
+.photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 45%, transparent 50%, rgb(20 14 6 / .6)), radial-gradient(rgb(20 14 6 / .28) 28%, transparent 30%) 0 0 / 3px 3px; }
 /* Line engravings: every icon is drawn in one ink, the colour of its surroundings. */
 .engraved * { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 

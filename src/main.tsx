@@ -17,6 +17,7 @@ import Results from "./pages/Results";
 import WarRoom from "./war/WarRoom";
 import { HouseReveal, WarAlerts } from "./war/WarAlerts";
 import { teamWar } from "./data/war";
+import { OwlPost } from "./owl/OwlPost";
 
 function Guard({ role, children }: { role: "player" | "admin"; children: React.ReactNode }) {
   const user = useUser();
@@ -39,7 +40,7 @@ function ScrollTop() { const { pathname } = useLocation(); React.useEffect(() =>
 
 function App() {
   return (<>
-    <HouseSkin /><ScrollTop /><WarAlerts /><HouseReveal />
+    <HouseSkin /><ScrollTop /><WarAlerts /><OwlPost /><HouseReveal />
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />

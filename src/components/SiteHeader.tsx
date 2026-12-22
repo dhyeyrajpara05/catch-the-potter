@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useBackend, useDB, useUser } from "../data/store";
 import { TimerPill } from "./chrome";
 import { vaultOf } from "../data/scoring";
 import { teamWar } from "../data/war";
 import { Badge, Coin } from "./icons";
-import { CountUp, Logo, useToast } from "./ui";
+import { CountUp, Logo } from "./ui";
 
 const seenKey = (uid: string | undefined) => `ctp:seen:${uid ?? "guest"}`;
 
@@ -29,16 +29,8 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
   const db = useDB();
   const be = useBackend();
   const nav = useNavigate();
-  const toast = useToast();
   const { unread } = useUnread();
   const team = db.teams.find((t) => t.id === user?.teamId);
-  const latest = db.notifications[0];
-  const lastId = useRef(latest?.id);
-  useEffect(() => {
-    if (latest && lastId.current && latest.id !== lastId.current && user?.role === "player") toast(`New notification: ${latest.title || latest.body}`, "info");
-    lastId.current = latest?.id;
-  }, [latest, toast, user?.role]);
-
   const link = ({ isActive }: { isActive: boolean }) =>
     `whitespace-nowrap rounded-[3px] px-3 py-1.5 font-display text-[14.5px] font-bold tracking-[.04em] transition-colors ${isActive ? "text-[#F0D08A] shadow-[inset_0_-2px_0_#D9B566]" : "text-[#E0D2B0] hover:text-white"}`;
   const links = (
@@ -62,9 +54,9 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
   );
   return (
     <header className={`relative z-20 ${dark ? "" : "border-b border-[#D9B566]/35 bg-gradient-to-b from-house-dark/80 to-black/70"}`}>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
         <Link to="/" aria-label="Home"><Logo light /></Link>
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">{links}</nav>
+        <nav className="hidden items-center gap-1 xl:flex" aria-label="Main">{links}</nav>
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline-flex"><TimerPill dark={dark} /></span>
           {user ? (
@@ -81,7 +73,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
           )}
         </div>
       </div>
-      <nav className="flex items-center gap-1 overflow-x-auto px-5 pb-3 lg:hidden" aria-label="Main mobile">
+      <nav className="flex items-center gap-1 overflow-x-auto px-5 pb-3 xl:hidden" aria-label="Main mobile">
         <span className="mr-1 sm:hidden"><TimerPill dark={dark} /></span>{links}
       </nav>
     </header>
