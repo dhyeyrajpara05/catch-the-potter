@@ -1,0 +1,32 @@
+import { useEffect, useRef, useState } from "react";
+import type { CastleView, Realm } from "./realm";
+
+/** The 3D world as a React component. The three.js code loads only when a page needs it. */
+export function RealmView({ castles, focus, interactive, labels, spin, onPick, onReady, className = "", inset = 0, insetX = 0, clouds = 9 }: {
+  castles: CastleView[]; focus?: string | null; interactive?: boolean; labels?: boolean; spin?: boolean; inset?: number; insetX?: number; clouds?: number;
+  onPick?: (id: string) => void; onReady?: (r: Realm) => void; className?: string;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const [realm, setRealm] = useState<Realm | null>(null);
+  const [failed, setFailed] = useState(false);
+  const pick = useRef(onPick); pick.current = onPick;
+  const first = useRef(true);
+  useEffect(() => {
+    let r: Realm | null = null, gone = false;
+    import("./realm").then(({ Realm }) => {
+      if (gone || !host.current) return;
+      try { r = new Realm(host.current, { interactive, labels, spin, onPick: (id) => pick.current?.(id) }); if (clouds) r.addClouds(clouds); setRealm(r); onReady?.(r); }
+      catch { setFailed(true); }
+    }, () => setFailed(true));
+    return () => { gone = true; r?.dispose(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const key = JSON.stringify(castles);
+  useEffect(() => { realm?.setCastles(castles); }, [realm, key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!realm) return; realm.inset = inset; void realm.focus(focus ?? null, first.current ? 0 : undefined); first.current = false; }, [realm, focus, inset]);
+  useEffect(() => { if (realm) realm.insetX = innerWidth >= 640 ? insetX : 0; }, [realm, insetX]);
+  return (
+    <div ref={host} className={`relative overflow-hidden ${className}`}>
+      {failed && <p className="absolute inset-0 grid place-items-center px-6 text-center text-[15px] font-bold text-deep">This browser can't draw the 3D castles, but every button still works.</p>}
+    </div>
+  );
+}

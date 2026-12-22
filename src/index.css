@@ -1,0 +1,117 @@
+@import "@fontsource/lilita-one/400.css";
+@import "@fontsource/nunito/500.css";
+@import "@fontsource/nunito/700.css";
+@import "@fontsource/nunito/800.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* One layout, five skins: the page root carries data-house once a player has logged in. */
+:root { --house: 47 111 208; --house-dark: 31 76 150; --trim: 255 200 61; --deep: 28 42 85; --deep-700: 38 56 110; --deep-600: 51 74 140; --deep-500: 69 98 174; --foam: 238 244 251; --aqua: 207 226 247; --aqua-200: 225 237 250; --aqua-400: 159 196 236; }
+[data-house="gryffindor"] { --house: 200 50 43; --house-dark: 143 31 27; --trim: 245 185 46; --deep: 74 20 23; --deep-700: 99 28 31; --deep-600: 129 38 41; --deep-500: 165 53 50; --foam: 252 243 234; --aqua: 249 220 198; --aqua-200: 251 234 219; --aqua-400: 239 181 142; }
+[data-house="slytherin"] { --house: 31 154 90; --house-dark: 17 107 60; --trim: 213 222 226; --deep: 15 53 39; --deep-700: 22 72 54; --deep-600: 30 96 71; --deep-500: 44 127 96; --foam: 239 246 241; --aqua: 205 232 217; --aqua-200: 223 241 231; --aqua-400: 148 205 176; }
+[data-house="ravenclaw"] { --house: 47 98 201; --house-dark: 30 66 143; --trim: 217 154 78; --deep: 22 36 79; --deep-700: 31 49 105; --deep-600: 43 67 137; --deep-500: 61 91 174; --foam: 239 243 251; --aqua: 206 220 246; --aqua-200: 224 232 250; --aqua-400: 157 183 234; }
+[data-house="hufflepuff"] { --house: 224 161 0; --house-dark: 154 107 0; --trim: 255 198 43; --deep: 58 42 24; --deep-700: 79 58 34; --deep-600: 107 80 47; --deep-500: 140 107 64; --foam: 253 247 230; --aqua: 248 230 178; --aqua-200: 251 239 207; --aqua-400: 233 199 107; }
+
+@layer base {
+  html { @apply bg-foam text-deep antialiased; }
+  body {
+    @apply font-sans text-[16px] font-medium leading-relaxed;
+    /* quiet diamond tiling, like the menus of a board game */
+    background-image: linear-gradient(45deg, rgb(var(--aqua) / .28) 25%, transparent 25% 75%, rgb(var(--aqua) / .28) 75%), linear-gradient(45deg, rgb(var(--aqua) / .28) 25%, transparent 25% 75%, rgb(var(--aqua) / .28) 75%);
+    background-size: 84px 84px; background-position: 0 0, 42px 42px;
+  }
+  h1, h2, h3 { @apply font-display font-normal; letter-spacing: .005em; text-wrap: balance; }
+  .font-display { font-weight: 400 !important; }
+  b, strong, .font-semibold, .font-bold { font-weight: 800; }
+  :focus-visible { @apply outline-none ring-4 ring-brass ring-offset-2 ring-offset-deep; }
+  ::selection { @apply bg-brass/50; }
+  input, select, textarea { @apply text-deep; }
+}
+
+@layer components {
+  /* Chunky game buttons: lit top half, solid bottom edge, and they press down. */
+  .btn { @apply relative inline-flex items-center justify-center gap-2 rounded-xl border-2 px-5 py-2 font-display text-[17px] font-normal leading-tight transition-[transform,box-shadow,filter] duration-100 disabled:cursor-not-allowed;
+    border-color: rgb(var(--deep)); box-shadow: inset 0 2px 0 rgb(255 255 255 / .5), inset 0 -4px 0 rgb(0 0 0 / .2), 0 3px 0 rgb(var(--deep) / .55); }
+  .btn:hover:not(:disabled) { filter: brightness(1.07); }
+  .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 2px 0 rgb(255 255 255 / .35), inset 0 -2px 0 rgb(0 0 0 / .2), 0 0 0 rgb(0 0 0 / 0); }
+  .btn:disabled { filter: grayscale(.9); opacity: .6; }
+  .btn-brass { background: linear-gradient(#FFDF7A 50%, #FFC83D 50%); color: #4A2D00; }
+  .btn-kelp { background: linear-gradient(#56B53F 50%, #3E9B2F 50%); @apply text-white; text-shadow: 0 2px 0 rgb(0 0 0 / .4); }
+  .btn-red { background: linear-gradient(#EC5A45 50%, #D23A2E 50%); @apply text-white; text-shadow: 0 2px 0 rgb(0 0 0 / .4); }
+  .btn-blue { background: linear-gradient(#3F8FE0 50%, #2A74C6 50%); @apply text-white; text-shadow: 0 2px 0 rgb(0 0 0 / .4); }
+  .btn-line { background: linear-gradient(#fff 50%, #F1EEE8 50%); @apply text-deep; }
+  .btn-ghost-light { background: rgb(255 255 255 / .16); border-color: rgb(255 255 255 / .55); box-shadow: 0 3px 0 rgb(0 0 0 / .25); @apply text-white; }
+  .btn-danger { background: linear-gradient(#fff 50%, #FCE0DC 50%); @apply text-coral; }
+  .btn-sm { @apply px-3.5 py-1.5 text-[15px]; }
+  .field { @apply block w-full rounded-xl border-2 bg-white px-3.5 py-2.5 text-[16px] font-bold placeholder:font-medium placeholder:text-fin focus:outline-none focus:ring-4; border-color: rgb(var(--deep) / .35); box-shadow: inset 0 3px 0 rgb(var(--deep) / .07); --tw-ring-color: rgb(255 200 61 / .7); }
+  .field:focus { border-color: rgb(var(--deep)); }
+  .label { @apply mb-1.5 block text-[14px] font-extrabold text-deep; }
+  .panel { @apply rounded-2xl bg-white; border: 3px solid rgb(var(--deep) / .9); box-shadow: 0 5px 0 rgb(var(--deep) / .22); }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[13px] font-extrabold; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .lnk { @apply font-bold text-deep underline decoration-brass decoration-2 underline-offset-4 hover:decoration-deep; }
+  .code { @apply rounded-md bg-aqua-200 px-1.5 py-0.5 font-mono text-[0.92em] text-deep; }
+  .faq summary::-webkit-details-marker { display: none; }
+  /* White lettering with a dark outline, for text that sits on the 3D world. */
+  .inked { color: #fff; -webkit-text-stroke: 5px rgb(var(--deep)); paint-order: stroke fill; }
+  .hud { background: rgb(var(--deep) / .86); border: 2px solid rgb(255 255 255 / .8); @apply rounded-xl text-white; box-shadow: 0 3px 0 rgb(0 0 0 / .3); }
+  .sky { background: linear-gradient(#4FA9EA, #A9DBFA 62%, #DDF3FF); }
+}
+
+/* names floating over the islands */
+.isle-label { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 10px; background: rgb(20 24 48 / .85); color: #fff; font: 800 13px "Nunito", sans-serif; white-space: nowrap; will-change: transform; transition: opacity .2s; }
+.isle-label b { min-width: 24px; padding: 1px 6px; text-align: center; border-radius: 8px; font: 400 15px "Lilita One", sans-serif; }
+.isle-label.mine { background: #FFC83D; color: #3b2600; }
+.hit-number { position: absolute; font: 400 54px "Lilita One", sans-serif; color: #fff; -webkit-text-stroke: 9px #7b1410; paint-order: stroke fill; white-space: nowrap; animation: hit-rise 1.6s cubic-bezier(.15,.8,.3,1) both; }
+.hit-number.repelled { -webkit-text-stroke-color: #12498a; font-size: 44px; }
+@keyframes hit-rise { 0% { transform: translate(-50%, -20%) scale(.3); opacity: 0 } 18% { transform: translate(-50%, -70%) scale(1.2); opacity: 1 } 30% { transform: translate(-50%, -80%) scale(1) } 75% { opacity: 1 } 100% { transform: translate(-50%, -190%) scale(1); opacity: 0 } }
+@keyframes howl { 0%, 100% { transform: rotate(-2.5deg) } 50% { transform: rotate(2.5deg) } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .hit-number { animation-duration: 1.6s !important; }
+}
+
+/* Golden-ticket challenge card: gold foil border, slow glow, a light sweep and twinkling stars. */
+.golden-card {
+  border: 4px solid transparent;
+  background:
+    linear-gradient(165deg, #FFFBEE 0%, #FBF0D2 55%, #F4DE98 100%) padding-box,
+    linear-gradient(135deg, #8A6414 0%, #E2B13C 22%, #FFF1B8 45%, #E2B13C 62%, #B88A1F 100%) border-box;
+  animation: golden-glow 2.8s ease-in-out infinite;
+}
+@keyframes golden-glow {
+  0%, 100% { box-shadow: 0 0 0 3px #FBF0D2, 0 8px 20px -8px rgba(184, 138, 31, 0.5); }
+  50% { box-shadow: 0 0 0 3px #FBF0D2, 0 0 30px 3px rgba(226, 177, 60, 0.7); }
+}
+.golden-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.7) 50%, transparent 62%);
+  transform: translateX(-130%);
+  animation: golden-sweep 3.8s ease-in-out infinite;
+}
+@keyframes golden-sweep {
+  0%, 55% { transform: translateX(-130%); }
+  100% { transform: translateX(130%); }
+}
+.golden-twinkle { animation: golden-twinkle 1.9s ease-in-out infinite; }
+@keyframes golden-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.6) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(25deg); }
+}
+.gold-foil {
+  background: linear-gradient(180deg, #FFF1B8 0%, #E2B13C 45%, #B88A1F 60%, #F5D46A 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  .golden-card, .golden-shine::after, .golden-twinkle { animation: none; }
+}
