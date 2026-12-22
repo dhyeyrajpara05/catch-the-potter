@@ -5,19 +5,19 @@ import "./index.css";
 import { BackendProvider, useDB, useUser } from "./data/store";
 import { ToastProvider } from "./components/ui";
 import Landing from "./pages/Landing";
-import LiveBoard from "./pages/LiveBoard";
-import Login from "./pages/Login";
-import Scoreboard from "./pages/Scoreboard";
-import Play from "./pages/Play";
-import ChangePassword from "./pages/ChangePassword";
-import Admin from "./pages/admin/Admin";
-import Notifications from "./pages/Notifications";
-import Faq from "./pages/Faq";
-import Results from "./pages/Results";
-import WarRoom from "./war/WarRoom";
 import { HouseReveal, WarAlerts } from "./war/WarAlerts";
 import { teamWar } from "./data/war";
 import { OwlPost } from "./owl/OwlPost";
+
+// Each page is its own small download. Once the first page is up, the rest are fetched while the browser is idle,
+// so moving between them is instant.
+const loads: (() => Promise<unknown>)[] = [];
+function page<T extends React.ComponentType>(load: () => Promise<{ default: T }>) { loads.push(load); return React.lazy(load); }
+const Login = page(() => import("./pages/Login")), WarRoom = page(() => import("./war/WarRoom")), Play = page(() => import("./pages/Play"));
+const LiveBoard = page(() => import("./pages/LiveBoard")), Notifications = page(() => import("./pages/Notifications")), Scoreboard = page(() => import("./pages/Scoreboard"));
+const Faq = page(() => import("./pages/Faq")), Results = page(() => import("./pages/Results")), ChangePassword = page(() => import("./pages/ChangePassword")), Admin = page(() => import("./pages/admin/Admin"));
+const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1200));
+function fetchAhead(i = 0) { if (i < loads.length) idle(() => { loads[i]().catch(() => {}).then(() => fetchAhead(i + 1)); }); else void import("./owl/owl").catch(() => {}); }
 
 function Guard({ role, children }: { role: "player" | "admin"; children: React.ReactNode }) {
   const user = useUser();
@@ -41,7 +41,7 @@ function ScrollTop() { const { pathname } = useLocation(); React.useEffect(() =>
 function App() {
   return (<>
     <HouseSkin /><ScrollTop /><WarAlerts /><OwlPost /><HouseReveal />
-    <Routes>
+    <React.Suspense fallback={<div className="min-h-screen" />}><Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/password" element={<ChangePassword />} />
@@ -54,7 +54,7 @@ function App() {
       <Route path="/play" element={<Guard role="player"><Play /></Guard>} />
       <Route path="/admin/*" element={<Guard role="admin"><Admin /></Guard>} />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    </Routes></React.Suspense>
   </>);
 }
 
@@ -70,3 +70,4 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </HashRouter>
   </React.StrictMode>,
 );
+setTimeout(fetchAhead, 1500);

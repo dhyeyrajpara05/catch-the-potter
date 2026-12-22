@@ -63,4 +63,4 @@ An unofficial, non-commercial student event with original artwork. Not affiliate
 
 ## Slow computers
 
-The site switches to a lighter version by itself when there is no graphics card. To choose, add `?lite=1` (light) or `?lite=0` (full) after the address. News is never held up by the owl: the paper lands within about 7 seconds even on a very slow machine.
+The site switches to a lighter version by itself when there is no graphics card. With one, it lowers sharpness and effects step by step if the frame rate drops, and remembers the setting for a day. To choose, add `?lite=1` (light) or `?lite=0` (full) after the address. News is never held up by the owl: the paper lands within about 7 seconds even on a very slow machine.

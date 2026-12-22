@@ -10,21 +10,23 @@ export function RealmView({ castles, focus, interactive, labels, spin, onPick, o
   const [realm, setRealm] = useState<Realm | null>(null);
   const [failed, setFailed] = useState(false);
   const pick = useRef(onPick); pick.current = onPick;
-  const first = useRef(true);
+  const first = useRef(true), latest = useRef(castles), leave = useRef<((r: Realm) => void) | null>(null); latest.current = castles;
   useEffect(() => {
     let r: Realm | null = null, gone = false;
-    import("./realm").then(({ Realm }) => {
+    import("./realm").then(async (m) => {
+      await m.prepare(latest.current);
       if (gone || !host.current) return;
-      try { r = new Realm(host.current, { interactive, labels, spin, onPick: (id) => pick.current?.(id) }); setRealm(r); onReady?.(r); }
+      try { r = m.enter(host.current, { interactive, labels, spin, onPick: (id) => pick.current?.(id) }); leave.current = m.leave; setRealm(r); onReady?.(r); }
       catch { setFailed(true); }
     }, () => setFailed(true));
-    return () => { gone = true; r?.dispose(); };
+    return () => { gone = true; if (r) leave.current?.(r); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const key = JSON.stringify(castles);
   useEffect(() => { realm?.setCastles(castles); }, [realm, key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!realm) return; realm.inset = inset; if (first.current && intro && focus) void realm.intro(focus); else void realm.focus(focus ?? null, first.current ? 0 : undefined); first.current = false; }, [realm, focus, inset]);
   useEffect(() => { if (realm) realm.insetX = innerWidth >= 1024 || insetX > 0 && innerWidth >= 640 ? insetX : 0; }, [realm, insetX]);
   useEffect(() => { realm?.setGloom(gloom); }, [realm, gloom]);
+  useEffect(() => { void realm?.show(); }, [realm]);
   return (
     <div ref={host} className={`relative overflow-hidden ${className}`}>
       {failed && <p className="absolute inset-0 grid place-items-center px-6 text-center text-[15px] font-bold text-white">This browser can't draw the 3D castles, but every button still works.</p>}

@@ -30,9 +30,12 @@ function tag(g: Part, kind: K, hex: string, seed = rnd()): Part {
   n.setAttribute("seed", new THREE.BufferAttribute(new Float32Array(c).fill(seed), 1));
   // Distance along the wall, so stone courses run evenly round towers as well as along flat walls.
   const p = n.getAttribute("position"), nm = n.getAttribute("normal"), lu = new Float32Array(c), round = /Cylinder|Cone|Lathe/.test(g.type);
+  const P = p.array as Float32Array, N = nm.array as Float32Array;
   for (let i = 0; i < c; i += 3) {
-    const a = [0, 1, 2].map((k) => Math.atan2(p.getX(i + k), p.getZ(i + k))), r = Math.max(...[0, 1, 2].map((k) => Math.hypot(p.getX(i + k), p.getZ(i + k))));
-    for (let k = 0; k < 3; k++) { let t = a[k]; if (t - a[0] > Math.PI) t -= Math.PI * 2; if (a[0] - t > Math.PI) t += Math.PI * 2; lu[i + k] = round ? t * r : Math.abs(nm.getX(i + k)) > Math.abs(nm.getZ(i + k)) ? p.getZ(i + k) : p.getX(i + k); }
+    if (!round) { for (let k = i; k < i + 3; k++) lu[k] = Math.abs(N[k * 3]) > Math.abs(N[k * 3 + 2]) ? P[k * 3 + 2] : P[k * 3]; continue; }
+    let r = 0, a0 = 0;
+    for (let k = i; k < i + 3; k++) r = Math.max(r, Math.hypot(P[k * 3], P[k * 3 + 2]));
+    for (let k = i; k < i + 3; k++) { let t = Math.atan2(P[k * 3], P[k * 3 + 2]); if (k === i) a0 = t; else if (t - a0 > Math.PI) t -= Math.PI * 2; else if (a0 - t > Math.PI) t += Math.PI * 2; lu[k] = t * r; }
   }
   n.setAttribute("lu", new THREE.BufferAttribute(lu, 1));
   return n;
@@ -207,9 +210,10 @@ export function crag(seed: string): Part[] {
   for (let i = 0; i < RINGS; i++) for (let j = 0; j < SEG; j++) { const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1); for (const v of i === 0 ? [a, b, c] : [a, b, c, a, c, d]) { pos.push(v[0], v[1], v[2]); path.push(v[3]); } }
   let g: THREE.BufferGeometry = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
   // smooth the normals across shared points
-  const nn = g.getAttribute("normal") as THREE.BufferAttribute, m = new Map<string, THREE.Vector3>(), key = (i: number) => `${pos[i * 3].toFixed(2)},${pos[i * 3 + 2].toFixed(2)}`;
-  for (let i = 0; i < nn.count; i++) { const v = m.get(key(i)) ?? new THREE.Vector3(); v.add(new THREE.Vector3().fromBufferAttribute(nn, i)); m.set(key(i), v); }
-  for (let i = 0; i < nn.count; i++) { const v = m.get(key(i))!.clone().normalize(); nn.setXYZ(i, v.x, v.y, v.z); }
+  const nn = g.getAttribute("normal") as THREE.BufferAttribute, m = new Map<number, [number, number, number]>(), key = (i: number) => Math.round(pos[i * 3] * 100 + 5000) * 10007 + Math.round(pos[i * 3 + 2] * 100 + 5000);
+  for (let i = 0; i < nn.count; i++) { const k = key(i), v = m.get(k); if (v) { v[0] += nn.getX(i); v[1] += nn.getY(i); v[2] += nn.getZ(i); } else m.set(k, [nn.getX(i), nn.getY(i), nn.getZ(i)]); }
+  for (const v of m.values()) { const l = Math.hypot(...v) || 1; v[0] /= l; v[1] /= l; v[2] /= l; }
+  for (let i = 0; i < nn.count; i++) { const v = m.get(key(i))!; nn.setXYZ(i, v[0], v[1], v[2]); }
   g = tag(g, "rock", "#7d7a78", 0); g.setAttribute("seed", new THREE.Float32BufferAttribute(path, 1));
   const out: Part[] = [g];
   for (let i = 0; i < 95; i++) {
@@ -239,9 +243,55 @@ export function peaks(): THREE.BufferGeometry {
 }
 
 export const LIVE = world(), RUIN = world(true);
-export function bake(parts: Part[], mat: THREE.Material = LIVE): THREE.Mesh {
-  const m = new THREE.Mesh(mergeGeometries(parts)!, mat);
-  parts.forEach((p) => p.dispose());
-  m.castShadow = m.receiveShadow = true;
-  return m;
+/**
+ * Each shape is modelled once and shared by every castle. A house's version reuses the same buffers and only
+ * swaps in its own colours, so eight castles cost about as much to build as one. Never dispose these.
+ */
+const PAINT = ["roof", "flag", "trim", "fire", "stone"] as const;
+// Marker colours no model uses, so each vertex can be traced back to the paint it asked for.
+const MARK = Object.fromEntries(PAINT.map((k, i) => [k, `#00${(i + 1).toString(16).padStart(2, "0")}ff`])) as H;
+const shapes = new Map<string, { geo: THREE.BufferGeometry; slot: Uint8Array }>(), painted = new Map<string, THREE.BufferGeometry>();
+export function shape(name: string, make: (h: H) => Part[], house: HouseId): THREE.BufferGeometry {
+  const id = `${name}:${house}`; let g = painted.get(id); if (g) return g;
+  let s = shapes.get(name);
+  if (!s) {
+    const geo = weld(mergeGeometries(make(MARK))!); geo.computeBoundingSphere();
+    const c = geo.getAttribute("color").array, slot = new Uint8Array(c.length / 3), marks = PAINT.map((k) => new THREE.Color(MARK[k]));
+    for (let i = 0; i < slot.length; i++) if (c[i * 3] === 0 && c[i * 3 + 2] > 0.999) { let best = 0; for (let k = 1; k < 5; k++) if (Math.abs(marks[k].g - c[i * 3 + 1]) < Math.abs(marks[best].g - c[i * 3 + 1])) best = k; slot[i] = best + 1; }
+    s = { geo, slot }; shapes.set(name, s);
+  }
+  g = new THREE.BufferGeometry();
+  for (const [k, a] of Object.entries(s.geo.attributes)) if (k !== "color") g.setAttribute(k, a);
+  g.setIndex(s.geo.index);
+  const c = new Float32Array(s.geo.getAttribute("color").array), paint = PAINT.map((k) => new THREE.Color(HOUSE_3D[house][k]));
+  for (let i = 0; i < s.slot.length; i++) if (s.slot[i]) { const p = paint[s.slot[i] - 1]; c[i * 3] = p.r; c[i * 3 + 1] = p.g; c[i * 3 + 2] = p.b; }
+  g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.boundingSphere = s.geo.boundingSphere; painted.set(id, g); return g;
 }
+export function solid(g: THREE.BufferGeometry): THREE.Mesh { const m = new THREE.Mesh(g, LIVE); m.castShadow = m.receiveShadow = true; return m; }
+/** Shares identical corners between triangles, so the graphics card works each one out once. */
+function weld(g: THREE.BufferGeometry): THREE.BufferGeometry {
+  const names = Object.keys(g.attributes), src = names.map((k) => g.getAttribute(k) as THREE.BufferAttribute), n = src[0].count;
+  const bits = src.map((a) => new Uint32Array(a.array.buffer, a.array.byteOffset, a.array.length)), size = src.map((a) => a.itemSize);
+  let cap = 1; while (cap < n * 2) cap *= 2; const table = new Int32Array(cap).fill(-1), index = new Uint32Array(n), keep = new Uint32Array(n); let m = 0;
+  for (let i = 0; i < n; i++) {
+    let h = 2166136261; for (let a = 0; a < bits.length; a++) for (let k = 0; k < size[a]; k++) { h = Math.imul(h ^ bits[a][i * size[a] + k], 16777619); h ^= h >>> 15; }
+    let s = h & (cap - 1);
+    probe: for (;; s = (s + 1) & (cap - 1)) {
+      const j = table[s]; if (j < 0) { table[s] = m; keep[m] = i; index[i] = m++; break; }
+      const o = keep[j]; for (let a = 0; a < bits.length; a++) for (let k = 0; k < size[a]; k++) if (bits[a][i * size[a] + k] !== bits[a][o * size[a] + k]) continue probe;
+      index[i] = j; break;
+    }
+  }
+  const out = new THREE.BufferGeometry(); out.setIndex(new THREE.BufferAttribute(m < 65536 ? new Uint16Array(index) : index, 1));
+  names.forEach((k, a) => { const w = size[a], from = src[a].array, to = new Float32Array(m * w); for (let i = 0; i < m; i++) for (let q = 0; q < w; q++) to[i * w + q] = from[keep[i] * w + q]; out.setAttribute(k, new THREE.BufferAttribute(to, w)); });
+  return out;
+}
+const pause = () => new Promise<void>((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
+/** Builds every shape these castles need, a few milliseconds at a time, so the page never freezes. */
+export async function prepare(castles: { id: string; house: HouseId; built: number }[]) {
+  const jobs: (() => unknown)[] = castles.flatMap((v) => [() => cragOf(v.id), () => shape("soldier", soldier, v.house), ...(v.built ? TIERS.slice(0, v.built).map((make, k) => () => shape(`tier${k}`, make, v.house)) : [() => shape("camp", camp, v.house)])]);
+  let t = performance.now();
+  for (const job of jobs) { job(); if (performance.now() - t > 8) { await pause(); t = performance.now(); } }
+}
+/** Four different crags, shared out by team. */
+export const cragOf = (id: string) => { const n = Math.floor(seeded(id)() * 4); return shape(`crag${n}`, () => crag(`crag-${n}`), "gryffindor"); };

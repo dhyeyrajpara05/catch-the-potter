@@ -58,8 +58,8 @@
     background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgb(104 66 18 / .42)), radial-gradient(260px 180px at 12% 88%, rgb(120 78 24 / .20), transparent 70%), radial-gradient(320px 220px at 92% 8%, rgb(120 78 24 / .18), transparent 70%), var(--fibre), #E4D3A9;
     box-shadow: inset 0 0 0 4px rgb(228 211 169 / .5), inset 0 0 0 5px rgb(110 85 40 / .5), 0 18px 44px -18px rgb(0 0 0 / .95); }
   /* The same shapes in dark glass, for controls that float over the castle. */
-  .night { @apply relative text-deep; border-radius: 3px; border: 1px solid rgb(var(--trim) / .6); background: linear-gradient(rgb(var(--deep) / .90), rgb(var(--foam) / .94)); backdrop-filter: blur(9px); box-shadow: inset 0 0 0 3px rgb(0 0 0 / .35), inset 0 0 0 4px rgb(var(--trim) / .16), 0 18px 50px -14px rgb(0 0 0 / .95); }
-  .hud { @apply text-white; border-radius: 3px; background: rgb(var(--foam) / .72); border: 1px solid rgb(var(--trim) / .55); backdrop-filter: blur(7px); }
+  .night { @apply relative text-deep; border-radius: 3px; border: 1px solid rgb(var(--trim) / .6); background: linear-gradient(rgb(var(--deep) / .93), rgb(var(--foam) / .96)); box-shadow: inset 0 0 0 3px rgb(0 0 0 / .35), inset 0 0 0 4px rgb(var(--trim) / .16), 0 18px 50px -14px rgb(0 0 0 / .95); }
+  .hud { @apply text-white; border-radius: 3px; background: rgb(var(--foam) / .82); border: 1px solid rgb(var(--trim) / .55); }
   .chip { @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[14px] font-bold; border-radius: 2px; }
   .tabular { font-variant-numeric: tabular-nums lining-nums; }
   .lnk { @apply font-bold text-deep underline underline-offset-4; text-decoration-color: rgb(var(--trim)); }
@@ -71,7 +71,7 @@
   @media (min-width: 1024px) { .fade-top { mask-image: none; -webkit-mask-image: none; } }
   .sky { background: radial-gradient(90% 70% at 50% 100%, #1b2740, transparent), #070b14; }
 }
-:root { --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.09 .4' numOctaves='4' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .23 0 0 0 0 .07 0 0 0 .5 -.2'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23f)'/%3E%3C/svg%3E"); }
+:root { --fibre: url("./assets/fibre.webp"); }
 /* Tinted boxes: washes of ink on parchment, faint glows on dark glass. */
 .bg-white { background-color: #EFE3C3; } .bg-kelp-100 { background-color: #CBD3A2; } .bg-coral-100 { background-color: #E3BD9E; } .bg-brass-100 { background-color: #EBD699; } .bg-aqua-200 { background-color: #D9C592; }
 .night .bg-white { background-color: rgb(255 240 205 / .06); } .night .bg-kelp-100 { background-color: rgb(80 140 70 / .20); } .night .bg-coral-100 { background-color: rgb(180 50 35 / .24); } .night .bg-aqua-200 { background-color: rgb(var(--trim) / .10); }

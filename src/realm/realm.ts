@@ -11,8 +11,9 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { LITE, mist, NOISE, storm, time } from "./material";
-import { bake, camp, crag, HOUSE_3D, ISLAND_R, LIVE, peaks, RUIN, soldier, TIERS } from "./models";
+import { LITE, mist, NOISE, noiseTex, storm, time } from "./material";
+import { camp, cragOf, HOUSE_3D, ISLAND_R, LIVE, peaks, RUIN, shape, soldier, solid, TIERS } from "./models";
+export { prepare } from "./models";
 
 export interface CastleView { id: string; name: string; house: HouseId; level: number; built: number; damaged: boolean; aura: 0 | 1 | 2; soldiers: number; safe: boolean; mine?: boolean }
 export interface Bolt { from: string | null; to: string; color: string; power: number; outcome: "hit" | "repelled"; label: string }
@@ -49,9 +50,9 @@ const SKY = {
   vertexShader: "varying vec3 d; void main(){ d=position; vec4 q=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.); gl_Position=q.xyww; }",
   fragmentShader: `varying vec3 d; uniform float t; uniform float s; uniform vec3 moon; ${NOISE}
     void main(){ vec3 v=normalize(d); float h=v.y; vec3 c=mix(vec3(.070,.092,.130),vec3(.007,.011,.022),smoothstep(-.02,.6,h)); c=mix(c,mix(vec3(.17,.075,.06),vec3(.030,.012,.022),smoothstep(-.02,.6,h)),clamp(s,0.,1.)*.75);
-      float md=dot(v,moon); float disc=smoothstep(.99935,.9995,md); float face=.72+.4*fbm(v*42.);
+      float md=dot(v,moon); float disc=smoothstep(.99935,.9995,md); float face=disc>0.?.72+.4*fbm(v*42.):1.;
       vec3 g=floor(v*210.); float st=step(.9965,h31(g))*smoothstep(.62,.0,length(fract(v*210.)-.5))*h31(g+3.); c+=st*vec3(.8,.9,1.)*(.7+.5*sin(t*2.+h31(g)*40.))*smoothstep(.0,.25,h);
-      vec2 u=v.xz/(abs(h)+.18); float cl=fbm(vec3(u*1.15+t*.008,t*.012)); cl=smoothstep(.40,.80,cl+.10*fbm(vec3(u*4.5-t*.02,1.)))*smoothstep(-.02,.16,h);
+      vec2 u=v.xz/(abs(h)+.18); float cl=fb2(vec3(u*1.15+t*.008,t*.012)); cl=smoothstep(.40,.80,cl+.10*vn(vec3(u*4.5-t*.02,1.)))*smoothstep(-.02,.16,h);
       c+=pow(max(md,0.),900.)*.55*vec3(.75,.85,1.)+pow(max(md,0.),40.)*.13*vec3(.55,.68,.95); c=mix(c,vec3(2.3,2.4,2.5)*face,disc);
       vec3 cc=mix(vec3(.024,.031,.046),vec3(.30,.36,.47),pow(max(md,0.),18.)*.75); cc=mix(cc,vec3(.11,.045,.04),clamp(s,0.,1.)*.7); c=mix(c,cc,cl*.9);
       c+=max(s-1.,0.)*vec3(.7,.75,1.)*(.25+cl*1.3); gl_FragColor=vec4(c,1.); }`,
@@ -60,13 +61,13 @@ const SKY = {
 const MIST = {
   vertexShader: "varying vec3 w; varying vec2 u; void main(){ u=uv; vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }",
   fragmentShader: `varying vec3 w; varying vec2 u; uniform float t; uniform vec3 c; uniform float o; ${NOISE}
-    void main(){ float n=fbm(vec3(w.xz*.028+vec2(t*.03,t*.012),w.y+t*.03)); n=smoothstep(.36,.78,n); float e=smoothstep(.5,.28,length(u-.5)); gl_FragColor=vec4(c*(.75+.55*n),n*e*o); }`,
+    void main(){ float n=fb2(vec3(w.xz*.028+vec2(t*.03,t*.012),w.y+t*.03)); n=smoothstep(.36,.78,n); float e=smoothstep(.5,.28,length(u-.5)); gl_FragColor=vec4(c*(.75+.55*n),n*e*o); }`,
 };
 /** The mist floor. Uses the same formula as the foot of each crag, so rock dissolves into it with no edge. */
 const FLOOR = {
   vertexShader: "varying vec3 w; void main(){ vec4 q=modelMatrix*vec4(position,1.); w=q.xyz; gl_Position=projectionMatrix*viewMatrix*q; }",
   fragmentShader: `varying vec3 w; uniform float t; uniform vec3 c; ${NOISE}
-    void main(){ float d=fbm(vec3(w.xz*.045,t*.05)); float far=smoothstep(120.,235.,length(w.xz-cameraPosition.xz)); gl_FragColor=vec4(mix(c*(.55+.6*d),vec3(.056,.074,.106),far),1.); }`,
+    void main(){ float d=fb2(vec3(w.xz*.045,t*.05)); float far=smoothstep(120.,235.,length(w.xz-cameraPosition.xz)); gl_FragColor=vec4(mix(c*(.55+.6*d),vec3(.056,.074,.106),far),1.); }`,
 };
 /** Last pass: filmic tone curve, cool shadows and warm lights, vignette and a breath of grain. */
 const GRADE = {
@@ -78,6 +79,13 @@ const GRADE = {
       vec2 q=u-.5; c*=1.-dot(q,q)*.75; c+=(fract(sin(dot(u*vec2(1920.,1080.)+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.022; gl_FragColor=vec4(c,1.); }`,
 };
 const MAX_P = 900;
+export interface RealmOpts { interactive?: boolean; labels?: boolean; onPick?: (id: string) => void; spin?: boolean }
+/** How far quality was stepped down on this device in the last day. */
+const savedLevel = () => { try { const [n, t] = (localStorage.getItem("ctp:gfx") ?? "0:0").split(":").map(Number); return Date.now() - t < 864e5 ? Math.min(4, n || 0) : 0; } catch { return 0; } };
+let parked: Realm | null = null;
+/** Takes the world waiting from the last page, or makes one. */
+export function enter(host: HTMLElement, opts: RealmOpts): Realm { const r = parked; parked = null; if (r) { r.attach(host, opts); return r; } return new Realm(host, opts); }
+export function leave(r: Realm) { r.detach(); if (parked) r.dispose(); else parked = r; }
 
 export class Realm {
   private renderer: THREE.WebGLRenderer;
@@ -93,7 +101,7 @@ export class Realm {
   private move: { a: THREE.Vector3; b: THREE.Vector3; d0: number; d1: number; p0: number; p1: number; t: number; dur: number; done: () => void; y0?: number; y1?: number } | null = null;
   private focused: string | null = null;
   private raf = 0; private last = 0; private clock = 0;
-  private slow = 0; private frames = 0; private quality: number;
+  private quality: number;
   private points: THREE.Points; private pData = Array.from({ length: MAX_P }, () => ({ life: 0, max: 1, v: new THREE.Vector3(), g: 0, size: 1, smoke: 0 })); private pNext = 0;
   private chunks: THREE.InstancedMesh; private cData = Array.from({ length: 40 }, () => ({ life: 0, p: new THREE.Vector3(), v: new THREE.Vector3(), r: new THREE.Vector3() })); private cNext = 0;
   private bolts: { b: Bolt; a: THREE.Vector3; z: THREE.Vector3; t: number; dur: number; orb: THREE.Mesh; done: () => void }[] = [];
@@ -105,7 +113,9 @@ export class Realm {
   /** Room taken by panels at the bottom of the view (pixels), so the castle sits above them. */
   inset = 0; insetX = 0;
 
-  constructor(private host: HTMLElement, private opts: { interactive?: boolean; labels?: boolean; onPick?: (id: string) => void; spin?: boolean } = {}) {
+  private ready = false; private seenAt = 0; private rafAvg = 0; private rafN = 0; private strain = 0; private level = 0; private host!: HTMLElement; private opts: RealmOpts = {};
+
+  constructor(host: HTMLElement, opts: RealmOpts = {}) {
     this.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.quality = LITE ? 0.6 : Math.min(devicePixelRatio || 1, 1.5);
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
@@ -115,18 +125,17 @@ export class Realm {
     this.renderer.shadowMap.autoUpdate = false;
     this.renderer.setPixelRatio(this.quality);
     const el = this.renderer.domElement;
-    Object.assign(el.style, { display: "block", width: "100%", height: "100%", touchAction: opts.interactive ? "none" : "auto" });
-    host.appendChild(el);
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV; // the check makes the page wait for the graphics driver
+    Object.assign(el.style, { display: "block", width: "100%", height: "100%", opacity: "0", transition: "opacity .45s" });
     Object.assign(this.labels.style, { position: "absolute", inset: "0", overflow: "hidden", pointerEvents: "none" });
-    host.appendChild(this.labels);
     this.scene.add(new THREE.HemisphereLight("#62759a", "#1e1a1e", 0.66), this.spark);
     this.scene.fog = new THREE.FogExp2("#121c30", 0.004);
-    this.skyMat = new THREE.ShaderMaterial({ ...SKY, uniforms: { t: time, s: storm, moon: { value: new THREE.Vector3(-0.68, 0.125, -0.72).normalize() } }, side: THREE.BackSide, depthWrite: false });
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), this.skyMat); sky.frustumCulled = false; sky.renderOrder = -10; this.scene.add(sky);
-    this.far = new THREE.Mesh(peaks(), new THREE.MeshLambertMaterial({ color: "#3b4352", fog: false })); this.far.frustumCulled = false; this.scene.add(this.far);
+    this.skyMat = new THREE.ShaderMaterial({ ...SKY, uniforms: { uN: noiseTex, t: time, s: storm, moon: { value: new THREE.Vector3(-0.68, 0.125, -0.72).normalize() } }, side: THREE.BackSide, depthWrite: false });
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), this.skyMat); sky.frustumCulled = false; sky.renderOrder = 10 /* last, so it is only worked out where nothing covers it */; this.scene.add(sky);
+    this.far = new THREE.Mesh(peaks(), new THREE.MeshLambertMaterial({ color: "#3b4352", fog: false })); this.far.frustumCulled = false; this.far.renderOrder = 8; this.scene.add(this.far);
     (this.far.material as THREE.Material).onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 q;").replace("#include <begin_vertex>", "#include <begin_vertex>\nq=position;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 q;").replace("#include <opaque_fragment>", "#include <opaque_fragment>\n gl_FragColor.rgb=mix(gl_FragColor.rgb*(1.+smoothstep(4.,24.,q.y)*1.6),vec3(.056,.074,.106),clamp(length(q.xz)/700.+smoothstep(10.,-16.,q.y),0.,1.));"); };
-    for (const [y, o] of (LITE ? [[-10, 0.45]] : [[-7, 0.22], [-9.5, 0.42], [-12, 0.62]])) { const m = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ ...MIST, uniforms: { t: time, c: mist, o: { value: o } }, transparent: true, depthWrite: false })); m.position.y = y; m.renderOrder = 3; this.mists.push(m); this.scene.add(m); }
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ ...FLOOR, uniforms: { t: time, c: mist } })); floor.position.y = -15; this.mists.push(floor); this.scene.add(floor);
+    for (const [y, o] of (LITE ? [[-10, 0.45]] : [[-7, 0.22], [-9.5, 0.42], [-12, 0.62]])) { const m = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ ...MIST, uniforms: { uN: noiseTex, t: time, c: mist, o: { value: o } }, transparent: true, depthWrite: false })); m.position.y = y; m.renderOrder = 3; this.mists.push(m); this.scene.add(m); }
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ ...FLOOR, uniforms: { uN: noiseTex, t: time, c: mist } })); floor.position.y = -15; floor.renderOrder = 9; this.mists.push(floor); this.scene.add(floor);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.06;
     this.scene.add(this.sun, this.sun.target);
@@ -143,16 +152,44 @@ export class Realm {
     this.chunks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.26, 0), new THREE.MeshStandardMaterial({ roughness: 1 }), 40);
     this.chunks.frustumCulled = false;
     this.scene.add(this.points, this.chunks);
-    const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LITE ? 0 : 4 });
+    const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LITE ? 0 : devicePixelRatio > 1.2 ? 2 : 4 });
     this.composer = new EffectComposer(this.renderer, target);
     this.composer.addPass(new RenderPass(this.scene, this.cam));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.75, 0.9); this.composer.addPass(this.bloom); this.bloom.enabled = !LITE;
     this.grade = new ShaderPass(GRADE); this.composer.addPass(this.grade);
-    this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host);
-    this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.wake(); }); this.io.observe(host);
+    this.ro = new ResizeObserver(() => this.resize());
+    this.io = new IntersectionObserver((es) => { this.seen = es[es.length - 1].isIntersecting; this.wake(); });
     document.addEventListener("visibilitychange", this.wake);
-    if (opts.interactive) this.controls(el);
-    this.resize(); this.wake();
+    this.controls(el);
+    // start at the quality this device settled on last time
+    if (!LITE) for (let n = savedLevel(); n > 0; n--) this.degrade(false);
+    this.attach(host, opts);
+  }
+  /** Moves the world into a page. It stays alive between pages, so changing page costs nothing. */
+  attach(host: HTMLElement, opts: RealmOpts) {
+    this.host = host; this.opts = opts; const el = this.renderer.domElement;
+    el.style.touchAction = opts.interactive ? "none" : "auto"; el.style.pointerEvents = opts.interactive ? "" : "none";
+    this.inset = this.insetX = this.shiftX = 0; this.gloom = 0; storm.value = 0; this.focused = null; this.yaw = 0.5; this.seen = true; this.rafN = 0;
+    host.append(el, this.labels); this.ro.observe(host); this.io.observe(host); this.resize(); this.wake();
+  }
+  detach() {
+    cancelAnimationFrame(this.raf); this.raf = 0; this.ro.disconnect(); this.io.disconnect(); this.seen = false; this.drag = null;
+    this.move?.done(); this.move = null; for (const b of this.bolts) { this.scene.remove(b.orb); b.done(); } this.bolts = [];
+    this.pData.forEach((d) => { d.life = 0; }); (this.points.geometry.getAttribute("s").array as Float32Array).fill(0); this.cData.forEach((c) => { c.life = 0; });
+    this.rings.forEach((r) => { r.t = 1; r.m.visible = false; }); this.flash = this.quake = this.strike = 0;
+    this.renderer.domElement.remove(); this.labels.remove();
+  }
+  /** Prepares the shaders in the background, then fades the world in. */
+  async show() {
+    if (!this.ready) {
+      // one hidden mesh for the scorched stone, so the first hit of the game doesn't stall
+      const warm = new THREE.Mesh(shape("soldier", soldier, "gryffindor"), RUIN); warm.visible = false; this.scene.add(warm);
+      this.renderer.setRenderTarget(this.composer.renderTarget1);
+      const job = this.renderer.compileAsync(this.scene, this.cam); this.renderer.setRenderTarget(null);
+      await Promise.race([job.catch(() => {}), new Promise((r) => setTimeout(r, 6000))]);
+      if (this.dead) return; this.ready = true;
+    }
+    this.renderer.domElement.style.opacity = "1"; this.dirty();
   }
 
   // ---------------------------------------------------------------- data
@@ -173,12 +210,11 @@ export class Realm {
   }
   private makeIsle(v: CastleView): Isle {
     const group = new THREE.Group();
-    group.add(bake(crag(v.id)));
-    const domeMat = new THREE.ShaderMaterial({ ...DOME, uniforms: THREE.UniformsUtils.clone(DOME.uniforms), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
+    group.add(solid(cragOf(v.id)));
+    const domeMat = new THREE.ShaderMaterial({ ...DOME, uniforms: { ...THREE.UniformsUtils.clone(DOME.uniforms), uN: noiseTex }, transparent: true, depthWrite: false, side: LITE ? THREE.FrontSide : THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
     const dome = new THREE.Mesh(new THREE.SphereGeometry(13.4, 56, 36), domeMat);
     dome.scale.y = 1.25; dome.position.y = -1.5; dome.visible = false; dome.renderOrder = 5;
-    const g = bake(soldier(HOUSE_3D[v.house]));
-    const guards = new THREE.InstancedMesh(g.geometry, g.material, 10); guards.count = 0; guards.castShadow = false;
+    const guards = new THREE.InstancedMesh(shape("soldier", soldier, v.house), LIVE, 10); guards.count = 0; guards.castShadow = false;
     group.add(dome, guards);
     this.scene.add(group);
     const label = document.createElement("div"); label.className = "isle-label"; this.labels.appendChild(label);
@@ -187,13 +223,13 @@ export class Realm {
   private update(i: Isle, v: CastleView) {
     const H = HOUSE_3D[v.house], old = i.view, first = old.built < 0;
     if (i.house !== v.house) {
-      i.tiers.forEach((m, k) => { if (m) { i.group.remove(m); m.geometry.dispose(); i.tiers[k] = null; } });
+      i.tiers.forEach((m, k) => { if (m) { i.group.remove(m); i.tiers[k] = null; } });
       if (i.camp) { i.group.remove(i.camp); i.camp = null; }
-      const g = bake(soldier(H)); i.guards.geometry.dispose(); i.guards.geometry = g.geometry; i.house = v.house;
+      i.guards.geometry = shape("soldier", soldier, v.house); i.house = v.house;
     }
     TIERS.forEach((make, k) => {
       if (k < v.built && !i.tiers[k]) {
-        const m = bake(make(H)); i.tiers[k] = m; i.group.add(m);
+        const m = solid(shape(`tier${k}`, make, v.house)); i.tiers[k] = m; i.group.add(m);
         if (!first && !this.still) { m.scale.set(1, 0.01, 1); i.pops.push({ mesh: m, t: 0 }); this.burst(this.tmp.copy(i.group.position).setY(1), 40, ["#ffd9a0", "#ffb45a"], 9, 1.2, -1); this.burst(this.tmp.copy(i.group.position).setY(0.5), 26, ["#3d3a3c"], 6, 2, 0.6, 0.5); }
       }
       const m = i.tiers[k];
@@ -202,8 +238,8 @@ export class Realm {
         m.material = k >= v.level ? RUIN : LIVE;
       }
     });
-    if (v.built === 0 && !i.camp) { i.camp = bake(camp(H)); i.group.add(i.camp); }
-    if (v.built > 0 && i.camp) { i.group.remove(i.camp); i.camp.geometry.dispose(); i.camp = null; }
+    if (v.built === 0 && !i.camp) { i.camp = solid(shape("camp", camp, v.house)); i.group.add(i.camp); }
+    if (v.built > 0 && i.camp) { i.group.remove(i.camp); i.camp = null; }
     i.domeMat.uniforms.c.value.set("#5aa8ff"); i.domeTo = v.aura === 0 ? 0 : v.aura === 1 ? 0.5 : 1;
     i.guards.count = Math.min(10, v.soldiers > 0 ? Math.max(1, Math.round(v.soldiers / 12)) : 0);
     if (old.name !== v.name || old.level !== v.level || old.safe !== v.safe || first || old.house !== v.house) {
@@ -228,7 +264,7 @@ export class Realm {
   }
   /** Opening shot: sweeps in over the mist and settles on one castle. */
   async intro(id: string) {
-    await this.focus(id, 0); if (this.still) return;
+    await this.focus(id, 0); if (this.still || LITE) return;
     const d = this.dist, p = this.pitch, y = this.yaw, b = this.target.clone();
     const a = b.clone().add(new THREE.Vector3(0, 14, 0));
     this.move = { a, b, d0: d * 2.3, d1: d, p0: 0.42, p1: p, t: 0, dur: 3.4, done: () => {}, y0: y - 1.15, y1: y }; this.wake();
@@ -253,6 +289,7 @@ export class Realm {
   private fly(to: THREE.Vector3, dist: number, pitch: number, dur: number): Promise<void> {
     this.move?.done();
     if (dur <= 0 || this.still) { this.target.copy(to); this.dist = dist; this.pitch = pitch; this.move = null; this.wake(); return Promise.resolve(); }
+    if (LITE) dur *= 0.6;
     return new Promise((done) => { this.move = { a: this.target.clone(), b: to, d0: this.dist, d1: dist, p0: this.pitch, p1: pitch, t: 0, dur, done }; this.wake(); });
   }
 
@@ -316,7 +353,7 @@ export class Realm {
   private controls(el: HTMLElement) {
     const ids = new Map<number, [number, number]>();
     const gapOf = () => { const [a, b] = [...ids.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
-    el.addEventListener("pointerdown", (e) => { ids.set(e.pointerId, [e.clientX, e.clientY]); el.setPointerCapture(e.pointerId); this.drag = { x: e.clientX, y: e.clientY, moved: ids.size > 1 ? 99 : 0, ids, pinch: ids.size === 2 ? gapOf() : 0 }; });
+    el.addEventListener("pointerdown", (e) => { if (!this.opts.interactive) return; ids.set(e.pointerId, [e.clientX, e.clientY]); el.setPointerCapture(e.pointerId); this.drag = { x: e.clientX, y: e.clientY, moved: ids.size > 1 ? 99 : 0, ids, pinch: ids.size === 2 ? gapOf() : 0 }; });
     el.addEventListener("pointermove", (e) => {
       const d = this.drag; if (!d || !ids.has(e.pointerId)) return;
       const [px, py] = ids.get(e.pointerId)!; const dx = e.clientX - px, dy = e.clientY - py; ids.set(e.pointerId, [e.clientX, e.clientY]); d.moved += Math.abs(dx) + Math.abs(dy);
@@ -346,29 +383,39 @@ export class Realm {
     this.renderer.setSize(w, h, false); this.composer.setPixelRatio(this.quality); this.composer.setSize(w, h); this.bloom.setSize(w * this.quality * 0.5, h * this.quality * 0.5); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
     if (!this.move) void this.focus(this.focused, 0); this.wake();
   }
-  private wake = () => { if (!this.raf && !this.dead && !document.hidden && this.seen) { this.last = performance.now(); this.raf = requestAnimationFrame(this.tick); } };
+  private wake = () => { if (!this.raf && this.ready && !this.dead && !document.hidden && this.seen) { this.last = this.seenAt = performance.now(); this.rafN = 0; this.raf = requestAnimationFrame(this.tick); } };
   private tick = (now: number) => {
     this.raf = 0;
     if (this.dead) return;
     const raw = (now - this.last) / 1000;
     const busy = !!this.move || this.bolts.length > 0 || this.rings.some((r) => r.t < 1) || this.flash > 0 || this.quake > 0 || !!this.drag || [...this.isles.values()].some((i) => i.pops.length);
     // Without a graphics card, a castle nobody is touching is redrawn twice a second, so buttons and menus stay quick.
-    if (LITE && !busy && raw < 0.5) { this.raf = requestAnimationFrame(this.tick); return; }
+    // With one, a quiet scene runs at 30 frames a second, which leaves the rest of the machine free for the page.
+    const gap = (now - this.seenAt) / 1000; this.seenAt = now;
+    if (!busy && raw < (LITE ? 0.5 : 0.03)) { this.watch(gap); this.raf = requestAnimationFrame(this.tick); return; }
     this.last = now;
     this.step(Math.min(LITE ? 0.12 : 0.05, raw));
     // Watch the frame rate and step quality down if this device can't keep up.
-    if (raw < 0.5 && !LITE) { this.frames++; this.slow += raw; if (this.frames >= 40) { const avg = this.slow / this.frames; this.frames = this.slow = 0; if (avg > 0.024) this.degrade(); } }
+    this.watch(gap);
     if (!document.hidden && this.seen && (!this.still || busy || this.pData.some((d) => d.life > 0))) this.raf = requestAnimationFrame(this.tick);
   };
-  private degrade() {
+  private watch(gap: number) {
+    if (LITE || gap > 2 || gap <= 0) return;
+    if (++this.rafN <= 6) { this.rafAvg = 0; return; } // the first frames include one-off work
+    this.rafAvg += gap; const n = this.rafN - 6, avg = this.rafAvg / n;
+    // judge after 24 frames, or sooner when each one is painfully slow
+    if (n >= 24 || (n >= 4 && this.rafAvg > 0.8)) { if (avg > 0.06) { this.degrade(); this.degrade(); } else if (avg <= 0.0215) this.strain = 0; else if (++this.strain >= 2) { this.strain = 0; this.degrade(); } this.rafN = 0; this.rafAvg = 0; }
+  }
+  private degrade(save = true) {
+    if (this.level >= 5) return;
+    this.level++; if (save) try { localStorage.setItem("ctp:gfx", `${this.level}:${Date.now()}`); } catch { /* private window */ }
     if (this.quality > 1) this.quality = 1;
     else if (this.composer.renderTarget1.samples > 0) { this.composer.renderTarget1.samples = this.composer.renderTarget2.samples = 0; this.composer.renderTarget1.dispose(); this.composer.renderTarget2.dispose(); this.quality = 0.85; }
     else if (this.mists.length > 2 && this.mists[0].visible) { this.mists.slice(0, -2).forEach((m) => { m.visible = false; }); }
     else if (this.bloom.enabled) { this.bloom.enabled = false; this.quality = 0.7; }
     else if (this.sun.castShadow) { this.sun.castShadow = false; this.quality = 0.55; }
-    else if (this.quality > 0.45) this.quality = 0.42;
     else return;
-    this.renderer.setPixelRatio(this.quality); this.resize();
+    this.renderer.setPixelRatio(this.quality); if (this.host) this.resize();
   }
   /** Advances the world by dt seconds and draws it. */
   step(dt: number) {
@@ -379,7 +426,7 @@ export class Realm {
       this.dist = m.d0 + (m.d1 - m.d0) * k + hop; this.pitch = m.p0 + (m.p1 - m.p0) * k; if (m.y1 !== undefined) this.yaw = m.y0! + (m.y1 - m.y0!) * k;
       if (m.t >= 1) { this.move = null; m.done(); }
     }
-    if (this.opts.spin && !this.still && !this.drag) this.yaw += dt * 0.035;
+    if (this.opts.spin && !this.still && !this.drag && !LITE) this.yaw += dt * 0.035;
     const cp = Math.cos(this.pitch);
     this.cam.position.set(this.target.x + Math.sin(this.yaw) * cp * this.dist, this.target.y + Math.sin(this.pitch) * this.dist, this.target.z + Math.cos(this.yaw) * cp * this.dist);
     this.cam.lookAt(this.target);
@@ -447,7 +494,6 @@ export class Realm {
   setGloom(g: number) { this.gloom = g; this.wake(); }
   dispose() {
     this.dead = true; cancelAnimationFrame(this.raf); this.ro.disconnect(); this.io.disconnect(); document.removeEventListener("visibilitychange", this.wake); this.move?.done(); this.bolts.forEach((b) => b.done());
-    this.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry && m.geometry !== ORB) m.geometry.dispose(); });
     this.composer.dispose(); this.renderer.dispose(); this.renderer.domElement.remove(); this.labels.remove();
   }
 }

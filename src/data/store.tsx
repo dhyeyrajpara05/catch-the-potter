@@ -16,8 +16,12 @@ export function BackendProvider({ children }: { children: ReactNode }) {
   const [hold, setHold] = useState(true);
   useEffect(() => { be.ready().then(() => setReady(true), (e: Error) => setFailed(e.message || "Can't reach the server.")); }, [be]);
   // Keep the loading page up long enough to be seen, then let the name finish decrypting.
-  useEffect(() => { const t = setTimeout(() => setMinDone(true), 1700); return () => clearTimeout(t); }, []);
-  useEffect(() => { if (ready && minDone) { const t = setTimeout(() => setHold(false), 450); return () => clearTimeout(t); } }, [ready, minDone]);
+  // It plays in full once per visit; after that, a reload goes almost straight in.
+  useEffect(() => {
+    let again = false; try { again = !!sessionStorage.getItem("ctp:seen"); sessionStorage.setItem("ctp:seen", "1"); } catch { /* private window */ }
+    const t = setTimeout(() => setMinDone(true), again ? 150 : 900); return () => clearTimeout(t);
+  }, []);
+  useEffect(() => { if (ready && minDone) { const t = setTimeout(() => setHold(false), 120); return () => clearTimeout(t); } }, [ready, minDone]);
   if (failed) {
     return (
       <div className="grid min-h-screen place-items-center bg-deep px-6 text-center text-white">
