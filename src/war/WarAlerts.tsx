@@ -28,13 +28,13 @@ export function WarAlerts() {
     <AnimatePresence>
       {show && (
         <motion.div key={show.id} role="alert" className={`fixed inset-x-3 z-[70] mx-auto max-w-[400px] ${loc.pathname === "/war" ? "top-[190px] sm:top-24" : "bottom-5 sm:left-auto sm:right-5 sm:mx-0"}`} initial={{ y: loc.pathname === "/war" ? -160 : 160, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: loc.pathname === "/war" ? -120 : 120, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 20 }}>
-          <div className={`relative rounded-2xl border-[4px] border-deep p-4 pt-9 text-white shadow-[0_10px_0_rgb(0_0_0/.3)] ${show.outcome === "hit" ? "bg-coral" : "bg-kelp"}`} style={{ animation: "howl .16s linear 7" }}>
+          <div className={`relative rounded-[3px] border border-[#6E5528] p-4 pt-9 text-[#F6E6CB] ${show.outcome === "hit" ? "[background:radial-gradient(120%_120%_at_50%_0,#a01c12,#4a0805)] shadow-[0_0_70px_-6px_#d42a12]" : "[background:radial-gradient(120%_120%_at_50%_0,#24507a,#0c1f36)] shadow-[0_0_70px_-6px_#3b8bff]"}`} style={{ animation: "howl .16s linear 7" }}>
             {/* envelope flap */}
-            <svg viewBox="0 0 400 60" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-9 w-full rounded-t-xl" aria-hidden="true"><path d="M0 0h400L200 56z" fill="#000" opacity=".2" /></svg>
+            <svg viewBox="0 0 400 60" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-9 w-full" aria-hidden="true"><path d="M0 0h400L200 56z" fill="#000" opacity=".32" /><circle cx="200" cy="46" r="12" fill="#C8963C" /><circle cx="200" cy="46" r="8" fill="none" stroke="#5f3d0b" strokeWidth="1.500" /></svg>
             <div className="flex items-center gap-3">
-              <span className="rounded-xl border-2 border-deep bg-white p-1"><SpellIcon id={show.spellId} size={42} /></span>
+              <SpellIcon id={show.spellId} size={52} />
               <div className="min-w-0 flex-1">
-                <p className="font-display text-[23px] leading-tight">{show.outcome === "hit" ? "We've been hit!" : "Attack repelled!"}</p>
+                <p className="font-display text-[23px] leading-tight">{show.outcome === "hit" ? "We've been hit" : "Attack repelled"}</p>
                 <p className="text-[15px] font-bold leading-snug">{from} cast {show.spell}. {show.outcome === "hit" ? `We lost ${show.damage}.` : `Our defences took all ${show.power}.`}</p>
               </div>
             </div>
@@ -62,12 +62,12 @@ export function HouseReveal() {
   const house = teamWar(db, me.teamId!).house, h = HOUSE[house], team = db.teams.find((t) => t.id === me.teamId);
   const close = () => { try { localStorage.setItem(KEY(me.id), "1"); } catch { /* ignore */ } setDone(true); };
   return (
-    <motion.div className="fixed inset-0 z-[75] grid place-items-center overflow-hidden bg-deep px-5 text-center text-white" initial={{ opacity: 1 }} role="dialog" aria-modal="true" aria-label={`Your team is in ${h.name}`}>
-      <motion.div className="pointer-events-none absolute h-[150vmax] w-[150vmax] opacity-25" style={{ background: `repeating-conic-gradient(${h.a} 0 10deg, transparent 10deg 20deg)` }} animate={{ rotate: 360 }} transition={{ duration: 60, repeat: Infinity, ease: "linear" }} />
+    <motion.div className="fixed inset-0 z-[75] grid place-items-center overflow-hidden bg-black px-5 text-center text-[#EADCBB]" initial={{ opacity: 1 }} role="dialog" aria-modal="true" aria-label={`Your team is in ${h.name}`}>
+      <motion.div className="pointer-events-none absolute h-[150vmax] w-[150vmax] " style={{ background: `radial-gradient(circle, ${h.a}cc, ${h.dark}99 26%, transparent 55%)` }} initial={{ opacity: 0 }} animate={{ opacity: [0, 0.95, 0.8] }} transition={{ duration: 2.6 }} />
       <div className="relative">
         <p className="text-[19px] font-bold">{team?.name}, your house is</p>
-        <motion.div className="my-4 flex justify-center" initial={{ rotateY: 900, scale: 0.4 }} animate={{ rotateY: 0, scale: 1 }} transition={{ duration: 1.6, ease: [0.15, 0.8, 0.25, 1] }}><Badge house={house} size={190} /></motion.div>
-        <motion.h2 className="inked text-[clamp(52px,11vw,112px)] leading-none" initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 1.35, type: "spring", stiffness: 260, damping: 12 }}>{h.name}</motion.h2>
+        <motion.div className="my-4 flex justify-center" initial={{ opacity: 0, scale: 1.25, filter: "blur(16px) brightness(3)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px) brightness(1)" }} transition={{ duration: 1.7, delay: 0.5 }}><Badge house={house} size={190} /></motion.div>
+        <motion.h2 className="gilt text-[clamp(44px,9vw,108px)] leading-none" initial={{ opacity: 0, letterSpacing: ".3em", filter: "blur(10px)" }} animate={{ opacity: 1, letterSpacing: ".05em", filter: "blur(0px)" }} transition={{ delay: 1.3, duration: 1.3 }}>{h.name}</motion.h2>
         <p className="mt-4 text-[18px] font-bold">{h.motto}</p>
         <button className="btn btn-brass mt-7 !px-8 !text-[21px]" autoFocus onClick={close}>Enter the common room</button>
       </div>

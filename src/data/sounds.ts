@@ -6,14 +6,14 @@ export const BUILTIN_SOUNDS: { ref: string; name: string; file?: string }[] = [
   { ref: "builtin:abhi-maza", name: "Abhi maza aayega", file: "sounds/abhi-maza.mp3" },
   { ref: "builtin:game-over", name: "Game over", file: "sounds/game-over.mp3" },
   { ref: "builtin:deal", name: "Galleons (generated)" },
-  { ref: "builtin:snap", name: "Exploding cards (generated)" },
+  { ref: "builtin:snap", name: "Breaking charm (generated)" },
 ];
 
 export const CUE_LABELS: Record<CueKey, { title: string; when: string; defaultText: string }> = {
-  wrong: { title: "Wrong flag", when: "Any wrong guess (when more than one attempt is left, or attempts are unlimited)", defaultText: "SNAP!" },
-  lastAttempt: { title: "Last attempt left", when: "A wrong guess that leaves the team exactly one attempt", defaultText: "ONE LAST TRY" },
-  outOfAttempts: { title: "Out of attempts", when: "The wrong guess that uses the team's final attempt", defaultText: "WAND SNAPPED" },
-  correct: { title: "Correct flag", when: "The team captures the flag", defaultText: "MISCHIEF MANAGED!" },
+  wrong: { title: "Wrong flag", when: "Any wrong guess (when more than one attempt is left, or attempts are unlimited)", defaultText: "The charm breaks" },
+  lastAttempt: { title: "Last attempt left", when: "A wrong guess that leaves the team exactly one attempt", defaultText: "One last try" },
+  outOfAttempts: { title: "Out of attempts", when: "The wrong guess that uses the team's final attempt", defaultText: "Out of attempts" },
+  correct: { title: "Correct flag", when: "The team captures the flag", defaultText: "Mischief managed" },
 };
 export const CUE_KEYS = Object.keys(CUE_LABELS) as CueKey[];
 
@@ -38,15 +38,15 @@ export const MAX_SOUND_BYTES = 600 * 1024;
 
 /** Wrong-flag pop-up animations. "random" picks a different one each time. */
 export const EFFECTS: { id: string; name: string }[] = [
-  { id: "snap", name: "Exploding cards" },
+  { id: "snap", name: "Shattered glass" },
   { id: "fizzle", name: "Wand fizzle" },
-  { id: "toad", name: "Turned into a toad" },
+  { id: "hex", name: "Red hex" },
 ];
 
 /** Correct-flag pop-up animations. "random" picks a different one each time. */
 export const DEAL_EFFECTS: { id: string; name: string }[] = [
-  { id: "chest", name: "Treasure chest" },
-  { id: "stars", name: "Starburst" },
+  { id: "light", name: "Silver light" },
+  { id: "embers", name: "Golden embers" },
   { id: "rain", name: "Galleon rain" },
 ];
 export const effectsFor = (key?: CueKey) => (key === "correct" ? DEAL_EFFECTS : EFFECTS);

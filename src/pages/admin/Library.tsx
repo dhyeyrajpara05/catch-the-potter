@@ -34,7 +34,7 @@ function EditModal({ c, onClose }: { c: Challenge | null; onClose: () => void })
       {v && c && (
         <form onSubmit={async (e) => { e.preventDefault(); try { await be.saveChallenge(c.id, v); toast("Challenge saved", "ok"); setSeen(null); onClose(); } catch (err) { setError((err as Error).message); } }}>
           <ChallengeFields idPrefix="edit" value={v} onChange={setV} editing challengeId={c.id} />
-          {error && <p role="alert" className="mt-4 rounded-xl bg-coral-100 px-3.5 py-2.5 text-[14px] text-coral">{error}</p>}
+          {error && <p role="alert" className="mt-4 rounded-[3px] bg-coral-100 px-3.5 py-2.5 text-[14px] text-coral">{error}</p>}
           <div className="mt-5 flex justify-end gap-2"><button type="button" className="btn btn-line" onClick={onClose}>Cancel</button><button className="btn btn-kelp">Save changes</button></div>
         </form>
       )}
@@ -119,7 +119,7 @@ export default function Library() {
         {archivedCount > 0 && <> <Link className="font-semibold text-kelp-600 underline" to="../archive">{archivedCount} archived</Link>.</>}
       </PageHead>
       {!db.settings.startsAt && db.challenges.some((c) => releaseStatus(c, now) === "live") && (
-        <p className="mb-5 rounded-2xl border border-brass/40 bg-brass-100/60 px-4 py-3 text-[14px]">
+        <p className="mb-5 rounded-[3px] border border-brass/40 bg-brass-100 px-4 py-3 text-[14px]">
           Some challenges are live, but the <b>event clock hasn't started</b>, so players can read them but can't submit flags or open hints yet.
           Start it from the <Link className="font-semibold text-kelp-600 underline" to="..">Dashboard</Link>.
         </p>
@@ -153,7 +153,7 @@ export default function Library() {
         )}
       </div>
       {sel.length > 0 && (
-        <div className="sticky top-16 z-10 mb-5 flex flex-wrap items-center gap-2 rounded-2xl border border-kelp/40 bg-white/95 px-4 py-3 text-[14px] shadow-sm backdrop-blur" role="toolbar" aria-label="Actions for selected challenges">
+        <div className="sticky top-16 z-10 mb-5 flex flex-wrap items-center gap-2 rounded-[3px] border border-kelp/40 bg-white/95 px-4 py-3 text-[14px] shadow-sm backdrop-blur" role="toolbar" aria-label="Actions for selected challenges">
           <b className="mr-1 tabular">{sel.length} selected</b>
           <button className="btn btn-kelp btn-sm" onClick={() => bulk("release", (r) => `${plural(r.changed)} now live`)}>Release now</button>
           <button className="btn btn-line btn-sm" onClick={() => setBulkSchedule(true)}>Schedule</button>
@@ -193,7 +193,7 @@ export default function Library() {
                   <li key={c.id} className={`panel flex flex-wrap items-center gap-4 px-4 py-3 ${sel.includes(c.id) ? "ring-2 ring-kelp" : ""}`}>
                     <input type="checkbox" className="h-5 w-5 shrink-0 cursor-pointer accent-[#1F7A5C]" aria-label={`Select ${c.title}`}
                       checked={sel.includes(c.id)} onChange={() => togglePick(c.id)} />
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style={{ background: THEME_INFO[c.theme].tint }}><ThemeArt theme={c.theme} size={30} /></span>
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[3px]" style={{ background: THEME_INFO[c.theme].tint }}><ThemeArt theme={c.theme} size={30} /></span>
                     <span className="min-w-[12rem] flex-1">
                       <span className="block font-semibold">{c.title}{c.hidden && <span className="ml-2 text-[13px] font-normal text-fin">hidden</span>}</span>
                       <span className="flex flex-wrap items-center gap-2 text-[13px] text-deep/80"><TypeChip type={db.types.find((t) => t.id === c.typeId)} />{c.points} points, {counts.get(c.id) ?? 0} solves,

@@ -21,7 +21,7 @@ export function NotificationsAdmin() {
     <div className="max-w-3xl">
       <PageHead title="Notifications">Messages appear on every player's Notifications page, pop up while they play, and show as an unread badge.</PageHead>
       {alerts.length > 0 && (
-        <section className="mb-8 rounded-2xl border border-coral/40 bg-coral-100/40 p-5">
+        <section className="mb-8 rounded-[3px] border border-coral/40 bg-coral-100 p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-[17px] font-semibold text-coral">Concurrent login alerts ({alerts.length})</h2>
@@ -33,7 +33,7 @@ export function NotificationsAdmin() {
           </div>
           <ul className="space-y-2">
             {alerts.map((a) => (
-              <li key={a.id} className="rounded-xl border border-coral/25 bg-white px-4 py-2.5 text-[14px]">
+              <li key={a.id} className="rounded-[3px] border border-coral/25 bg-white px-4 py-2.5 text-[14px]">
                 <span className="text-[13px] text-deep/80">{ago(a.at, now)}</span>
                 <p className="font-medium text-deep">{a.message}</p>
               </li>
@@ -50,7 +50,7 @@ export function NotificationsAdmin() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <fieldset className="flex gap-2"><legend className="sr-only">Importance</legend>
             {(["info", "important"] as const).map((l) => (
-              <label key={l} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[14px] font-medium ${level === l ? (l === "important" ? "border-coral bg-coral text-white" : "border-deep bg-deep text-white") : "border-fin-200 bg-white"}`}>
+              <label key={l} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[14px] font-medium ${level === l ? (l === "important" ? "border-coral bg-coral text-white" : "border-[#6E5528] bg-deep text-white") : "border-fin-200 bg-white"}`}>
                 <input type="radio" className="sr-only" checked={level === l} onChange={() => setLevel(l)} />{l === "info" ? "Update" : "Important"}
               </label>
             ))}
@@ -167,7 +167,7 @@ export function Settings() {
               }}>
                 <div><label className="label" htmlFor={`tn${i}`}>Type {i + 1}</label><input id={`tn${i}`} name="name" className="field" defaultValue={t.name} /></div>
                 <div><label className="label" htmlFor={`td${i}`}>Description</label><input id={`td${i}`} name="description" className="field" defaultValue={t.description} /></div>
-                <div><label className="label" htmlFor={`tc${i}`}>Colour</label><input id={`tc${i}`} name="colour" type="color" className="h-[46px] w-full cursor-pointer rounded-xl border border-fin-200" defaultValue={t.colour} /></div>
+                <div><label className="label" htmlFor={`tc${i}`}>Colour</label><input id={`tc${i}`} name="colour" type="color" className="h-[46px] w-full cursor-pointer rounded-[3px] border border-fin-200" defaultValue={t.colour} /></div>
                 <button className="btn btn-line">Save</button>
               </form>
             </li>
@@ -180,7 +180,7 @@ export function Settings() {
             void run(be.addType(String(fd.get("newType")), String(fd.get("newColour"))), "Category added").then((ok) => { if (ok) form.reset(); });
           }}>
             <div><label className="label" htmlFor="nt-name">New category</label><input id="nt-name" name="newType" className="field" placeholder="e.g. Misc" required /></div>
-            <div><label className="label" htmlFor="nt-col">Colour</label><input id="nt-col" name="newColour" type="color" defaultValue="#D9534F" className="h-[46px] w-16 cursor-pointer rounded-xl border border-fin-200" /></div>
+            <div><label className="label" htmlFor="nt-col">Colour</label><input id="nt-col" name="newColour" type="color" defaultValue="#D9534F" className="h-[46px] w-16 cursor-pointer rounded-[3px] border border-fin-200" /></div>
             <button className="btn btn-line">Add category</button>
           </form>
         )}

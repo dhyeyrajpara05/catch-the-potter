@@ -91,7 +91,7 @@ function PodiumSpot({ row, place, shown, run }: { row?: FinalRow; place: 1 | 2 |
                   style={{ background: "repeating-conic-gradient(from 0deg, rgba(226,177,60,.35) 0deg 8deg, transparent 8deg 22deg)", maskImage: "radial-gradient(circle, #000 20%, transparent 68%)", WebkitMaskImage: "radial-gradient(circle, #000 20%, transparent 68%)" }}
                   animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 24, ease: "linear" }} />
                 <motion.div className="mx-auto w-fit" animate={{ y: [0, -6, 0] }} transition={{ repeat: Infinity, duration: 2.4, ease: "easeInOut" }}><Trophy /></motion.div>
-                <motion.span className="absolute left-[calc(50%+22px)] top-0 rounded-md border-2 border-coral bg-deep/60 px-1.5 py-0.5 font-display text-[13px] font-bold uppercase text-coral sm:left-[calc(50%+36px)] sm:rounded-lg sm:border-[3px] sm:px-2 sm:text-[20px]"
+                <motion.span className="absolute left-[calc(50%+22px)] top-0 rounded-[3px] border border-coral bg-deep/60 px-1.5 py-0.5 font-display text-[13px] font-bold uppercase text-coral sm:left-[calc(50%+36px)] sm:rounded-[3px] sm:border sm:px-2 sm:text-[20px]"
                   initial={run ? { scale: 3, rotate: -30, opacity: 0 } : false} animate={{ scale: 1, rotate: -12, opacity: 1 }} transition={{ delay: run ? .45 : 0, type: "spring", stiffness: 260, damping: 12 }}>
                   Winner!
                 </motion.span>
@@ -219,7 +219,7 @@ export default function Results() {
             {rows.map((r, i) => {
               const ctfPart = Math.max(0, r.ctfScore) / top * 100, pitchPart = (r.pitchAvg ?? 0) / top * 100;
               return (
-                <motion.li key={r.teamId} className={`grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 rounded-2xl px-4 py-3 ${i < 3 ? "bg-white/10 ring-1 ring-brass/40" : "bg-white/5"}`}
+                <motion.li key={r.teamId} className={`grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 rounded-[3px] px-4 py-3 ${i < 3 ? "bg-white/10 ring-1 ring-brass/40" : "bg-white/5"}`}
                   initial={false} animate={{ opacity: stage >= 4 ? 1 : 0, x: stage >= 4 ? 0 : -20 }} transition={{ delay: stage >= 4 && run ? i * .05 : 0 }}>
                   <span className={`grid h-9 w-9 place-items-center rounded-full font-display text-[15px] font-bold ${i < 3 ? "bg-brass text-deep" : "bg-white/10 text-aqua"}`}>{r.rank}</span>
                   <span className="min-w-0">

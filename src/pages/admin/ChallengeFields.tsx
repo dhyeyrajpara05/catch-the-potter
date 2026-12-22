@@ -73,7 +73,7 @@ export function ChallengeFields({ value, onChange, idPrefix, editing = false, ch
         </div>
         <p className="mt-1.5 text-[13px] text-deep/80">Uploads (up to 3 MB) stay off the public site: they download only for logged-in teams once the challenge is live (and for the admin). Never link handouts from the public repo.</p>
       </div>
-      <div className="sm:col-span-6 rounded-xl border border-fin-200 px-4 py-3">
+      <div className="sm:col-span-6 rounded-[3px] border border-fin-200 px-4 py-3">
         <label className="flex items-center gap-2 text-[14px] font-semibold">
           <input type="checkbox" checked={!!value.python?.enabled} onChange={(e) => set("python", { enabled: e.target.checked, starter: value.python?.starter ?? "" })} />
           Python workspace in this challenge
@@ -101,12 +101,12 @@ function MemeSounds({ value, onChange, idPrefix }: { value: ChallengeInput; onCh
   const { preview, popups } = usePreview();
   return (
     <div className="sm:col-span-6">
-      <button type="button" className="flex w-full items-center justify-between rounded-xl border border-fin-200 px-4 py-3 text-left text-[14px]" onClick={() => setOpen(!open)} aria-expanded={open}>
+      <button type="button" className="flex w-full items-center justify-between rounded-[3px] border border-fin-200 px-4 py-3 text-left text-[14px]" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span><b>Meme sounds</b> <span className="text-deep/80">{custom ? `${custom} custom for this challenge` : "using the Soundboard defaults"}</span></span>
         <svg className={`transition-transform ${open ? "rotate-180" : ""}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
       </button>
       {open && (
-        <div className="mt-3 space-y-4 rounded-xl bg-foam p-4">
+        <div className="mt-3 space-y-4 rounded-[3px] bg-aqua-200 p-4">
           {CUE_KEYS.map((k) => (
             <div key={k}>
               <p className="mb-1.5 text-[13.5px] font-semibold">{CUE_LABELS[k].title}</p>

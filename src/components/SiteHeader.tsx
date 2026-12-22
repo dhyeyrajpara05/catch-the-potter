@@ -40,7 +40,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
   }, [latest, toast, user?.role]);
 
   const link = ({ isActive }: { isActive: boolean }) =>
-    `whitespace-nowrap rounded-lg px-3 py-1.5 font-display text-[17px] transition-colors ${dark ? (isActive ? "bg-[#13204a] text-white" : "text-[#13204a] hover:bg-white/50") : isActive ? "bg-white text-deep" : "text-white hover:bg-white/20"}`;
+    `whitespace-nowrap rounded-[3px] px-3 py-1.5 font-display text-[14.5px] font-bold tracking-[.04em] transition-colors ${isActive ? "text-[#F0D08A] shadow-[inset_0_-2px_0_#D9B566]" : "text-[#E0D2B0] hover:text-white"}`;
   const links = (
     <>
       {user?.role === "player" && <><NavLink to="/war" className={link}>Castle</NavLink><NavLink to="/play" className={link}>Classes</NavLink></>}
@@ -53,7 +53,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
       <NavLink to="/scoreboard" className={link}>Points</NavLink>
       <NavLink to="/notifications" className={link}>
         <span className="inline-flex items-center gap-1.5">Daily Prophet
-          {unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full border-2 border-white bg-coral px-1 text-[13px] font-bold text-white" aria-label={`${unread} unread`}>{unread}</span>}
+          {unread > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full border border-white bg-coral px-1 text-[13px] font-bold text-white" aria-label={`${unread} unread`}>{unread}</span>}
         </span>
       </NavLink>
       <NavLink to="/faq" className={link}>Rules</NavLink>
@@ -61,16 +61,16 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
     </>
   );
   return (
-    <header className={`relative z-20 ${dark ? "" : "border-b-4 border-house-dark bg-house"}`}>
+    <header className={`relative z-20 ${dark ? "" : "border-b border-[#D9B566]/35 bg-gradient-to-b from-house-dark/80 to-black/70"}`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
-        <Link to="/" aria-label="Home"><Logo light={!dark} /></Link>
+        <Link to="/" aria-label="Home"><Logo light /></Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">{links}</nav>
         <div className="flex items-center gap-2">
           <span className="hidden sm:inline-flex"><TimerPill dark={dark} /></span>
           {user ? (
             <>
               {team ? (
-                <Link to="/war" className="hidden items-center gap-2 rounded-xl bg-deep/85 py-1 pl-1.5 pr-3 text-white sm:inline-flex" title={`${user.displayName}, ${team.name}`}>
+                <Link to="/war" className="hidden items-center gap-2 rounded-[3px] hud py-1 pl-1.5 pr-3 text-white sm:inline-flex" title={`${user.displayName}, ${team.name}`}>
                   <Badge house={teamWar(db, team.id).house} size={28} /><span className="inline-flex items-center gap-1 font-display text-[18px]"><Coin size={20} /><CountUp value={Math.max(0, vaultOf(db, team.id))} /></span>
                 </Link>
               ) : <span className="hidden text-[14px] font-bold text-white xl:block">{user.displayName}</span>}

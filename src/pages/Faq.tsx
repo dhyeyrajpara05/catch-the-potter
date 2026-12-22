@@ -120,7 +120,7 @@ export default function Faq() {
         { q: "I'm sure my flag is right but it's rejected.", tags: "wrong rejected correct not accepted", a: <>Check the format (prefix and braces), typos such as 0 vs O or l vs 1, extra characters inside the braces, and whether the challenge asks for a specific format (for example a date as YYYY-MM-DD or a number with no commas). Then re-read the question: most "right but rejected" flags answer a slightly different question.</> },
         { q: "How many attempts do we get?", tags: "attempts limit guesses out of attempts", a: <>Each challenge shows its limit. Attempts are shared by the whole team, so a teammate's wrong guess uses one of yours. When they run out, the flag box closes for your team. Organisers can add attempts for everyone if a challenge turns out too tight.</> },
         { q: "It says \"Too many attempts. Wait a minute.\"", tags: "rate limit too many wait minute", a: <>Your team can submit {s.submissionsPerMinute} flags per minute on each challenge. Wait a minute and try again. Guessing fast rarely helps; re-reading the challenge usually does.</> },
-        { q: "What are the exploding cards?", tags: "sound popup meme mute wrong", a: <>That's a wrong flag. You can turn the sound off with the sound switch in the challenge window.</> },
+        { q: "What is the breaking glass?", tags: "sound popup meme mute wrong", a: <>That's a wrong flag. You can turn the sound off with the sound switch in the challenge window.</> },
       ],
     },
     {
@@ -205,7 +205,7 @@ export default function Faq() {
               ["Attempts", <>Shared across your team. Some challenges have a limit; it's shown on the card. Your team can submit up to {s.submissionsPerMinute} flags a minute on each challenge.</>],
               ["Fair play", <>Use AI to learn, not to solve. Keep flags inside your team. The website itself is not a target.</>],
             ].map(([t, d]) => (
-              <div key={String(t)} className="rounded-2xl bg-aqua-200/70 p-5">
+              <div key={String(t)} className="panel p-5">
                 <dt className="font-sans text-[15px] font-semibold text-deep">{t}</dt>
                 <dd className="mt-1 text-[14.5px] text-deep/80">{d}</dd>
               </div>
@@ -282,7 +282,7 @@ export default function Faq() {
           )}
         </section>
 
-        <section id="help" className="scroll-mt-6 mt-14 rounded-3xl bg-deep px-6 py-8 text-aqua sm:px-10">
+        <section id="help" className="scroll-mt-6 mt-14 rounded-[3px] bg-deep px-6 py-8 text-aqua sm:px-10">
           <h2 className="text-[24px] font-bold text-white">Still stuck?</h2>
           <ul className="mt-3 space-y-2 text-[15px]">
             <li><b className="text-white">Login or website problem:</b> ask an organiser in the room. They can reset passwords and check what went wrong.</li>

@@ -17,7 +17,7 @@ function Rules({ cfg }: { cfg: WarConfig }) {
   const [c, setC] = useState<WarConfig>(() => structuredClone(cfg));
   const dirty = JSON.stringify(c) !== JSON.stringify(cfg);
   const num = (label: string, value: number, set: (n: number) => void, hint = "") => (
-    <label className="block text-[13.5px] font-extrabold">{label}<input className="field mt-1 !py-1.5" type="number" step="any" value={value} onChange={(e) => set(Number(e.target.value))} />{hint && <span className="font-medium text-deep/80">{hint}</span>}</label>
+    <label className="block text-[13.5px] font-bold">{label}<input className="field mt-1 !py-1.5" type="number" step="any" value={value} onChange={(e) => set(Number(e.target.value))} />{hint && <span className="font-medium text-deep/80">{hint}</span>}</label>
   );
   const top = (k: keyof WarConfig, label: string, hint = "") => num(label, c[k] as number, (n) => setC({ ...c, [k]: n }), hint);
   const cell = (v: number, set: (n: number) => void, label: string) => <td className="py-1 pr-2"><input aria-label={label} className="field !w-24 !px-2 !py-1" type="number" value={v} onChange={(e) => set(Number(e.target.value))} /></td>;
@@ -70,7 +70,7 @@ export default function WarAdmin() {
           <button className="btn btn-line btn-sm" disabled={!db.teams.length} onClick={() => { if (confirm("Give every team a new random house? Their castles stay, only the colours change.")) void run(be.sortHouses(), "Teams sorted into houses"); }}>Sort all teams at random</button></div>
         {!rows.length ? <div className="mt-4"><Empty title="No teams yet">Register teams first; each one gets a house automatically.</Empty></div> : (
           <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-[14.5px]">
-            <thead><tr className="border-b-2 border-deep text-[13px]">{["Team", "House", "Level", "Vault", "Castle", "Shield", "Soldiers", "Score"].map((h) => <th key={h} className="py-1.5 pr-3">{h}</th>)}</tr></thead>
+            <thead><tr className="border-b-2 border-[#6E5528] text-[13px]">{["Team", "House", "Level", "Vault", "Castle", "Shield", "Soldiers", "Score"].map((h) => <th key={h} className="py-1.5 pr-3">{h}</th>)}</tr></thead>
             <tbody>{rows.map((r) => { const w = teamWar(db, r.teamId), sh = shieldNow(w, now), tr = soldiersTraining(w, now); return (
               <tr key={r.teamId} className="border-b border-fin-200">
                 <th className="py-1.5 pr-3">{r.teamName}</th>
@@ -110,7 +110,7 @@ export function Ledger() {
       </div>
       {!list.length ? <Empty title="Nothing here yet">Entries appear when teams build, defend or cast.</Empty> : (
         <div className="panel overflow-x-auto p-4"><table className="w-full min-w-[720px] text-left text-[14.5px]">
-          <thead><tr className="border-b-2 border-deep text-[13px]">{["Time", "Team", "Type", "Vault", "Castle", "What happened", "By", ""].map((h) => <th key={h} className="py-1.5 pr-3">{h}</th>)}</tr></thead>
+          <thead><tr className="border-b-2 border-[#6E5528] text-[13px]">{["Time", "Team", "Type", "Vault", "Castle", "What happened", "By", ""].map((h) => <th key={h} className="py-1.5 pr-3">{h}</th>)}</tr></thead>
           <tbody>{list.slice(0, n).map((e) => (
             <tr key={e.id} className={`border-b border-fin-200 ${e.reversed ? "text-deep/80 line-through" : ""}`}>
               <td className="py-1.5 pr-3 tabular">{clock(e.at)}</td><td className="pr-3 font-bold">{name.get(e.teamId)}</td><td className="pr-3">{KIND[e.kind]}</td>

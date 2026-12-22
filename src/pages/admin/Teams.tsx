@@ -12,9 +12,9 @@ function CredentialSheet({ creds, onClose }: { creds: Credential[] | null; onClo
   return (
     <Modal open={!!creds} onClose={onClose} title="Login details" wide>
       <p className="text-[14.5px] text-deep/80">Download or print these now. You can also look them up later under Teams &amp; members, until a member picks their own password.</p>
-      <div className="mt-4 max-h-80 overflow-y-auto rounded-2xl border border-fin-200">
+      <div className="mt-4 max-h-80 overflow-y-auto rounded-[3px] border border-fin-200">
         <table className="w-full text-[14px]">
-          <thead className="sticky top-0 bg-foam"><tr className="text-left text-[13.5px] text-deep/80"><th className="px-4 py-2 font-medium">Team</th><th className="font-medium">Member</th><th className="font-medium">Username</th><th className="font-medium">Password</th></tr></thead>
+          <thead className="sticky top-0 bg-aqua-200"><tr className="text-left text-[13.5px] text-deep/80"><th className="px-4 py-2 font-medium">Team</th><th className="font-medium">Member</th><th className="font-medium">Username</th><th className="font-medium">Password</th></tr></thead>
           <tbody>{creds?.map((c) => <tr key={c.username} className="border-t border-fin-200/60"><td className="px-4 py-2">{c.team}</td><td>{c.displayName}</td><td className="font-mono">{c.username}</td><td className="font-mono">{c.password}</td></tr>)}</tbody>
         </table>
       </div>
@@ -69,7 +69,7 @@ function PasswordCell({ u, showAll }: { u: User; showAll: boolean }) {
   const visible = show || showAll;
   return (
     <span className="inline-flex items-center gap-1.5">
-      <code className="rounded-md bg-foam px-1.5 py-0.5 font-mono text-[13.5px]">{visible ? u.issuedPassword : "••••-••••-••••"}</code>
+      <code className="rounded-[3px] bg-aqua-200 px-1.5 py-0.5 font-mono text-[13.5px]">{visible ? u.issuedPassword : "••••-••••-••••"}</code>
       <button className="text-[13px] font-semibold text-kelp-600 underline" onClick={() => setShow(!show)} aria-label={`${visible ? "Hide" : "Show"} ${u.displayName}'s password`}>{visible ? "Hide" : "Show"}</button>
       <button className="text-[13px] font-semibold text-kelp-600 underline" aria-label={`Copy ${u.displayName}'s password`}
         onClick={() => navigator.clipboard?.writeText(u.issuedPassword!).then(() => toast("Password copied", "ok"), () => toast("Couldn't copy; select it instead", "bad"))}>Copy</button>
@@ -148,7 +148,7 @@ export default function Teams() {
             return (
               <li key={t.id} className="panel p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <input className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 font-display text-[17px] font-semibold hover:border-fin-200 focus:border-kelp focus:outline-none"
+                  <input className="min-w-0 flex-1 rounded-[3px] border border-transparent bg-transparent px-1 font-display text-[17px] font-semibold hover:border-fin-200 focus:border-kelp focus:outline-none"
                     defaultValue={t.name} aria-label="Team name" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== t.name) { try { void run(be.renameTeam(t.id, v), "Team renamed"); } catch (err) { toast((err as Error).message, "bad"); } } }} />
                   <span className="text-right text-[13px] text-deep/80"><b className="font-display text-[18px] text-deep">{r?.score ?? 0}</b> pts<br />rank {r?.rank ?? "-"}</span>
                 </div>
@@ -184,7 +184,7 @@ export default function Teams() {
         <p className="text-[14.5px] text-deep/80">One team per row: <code className="font-mono">team,member1,member2,member3</code>. A header row is optional. Teams can have more or fewer than three members.</p>
         <label className="btn btn-line btn-sm mt-4 cursor-pointer">Choose a file<input type="file" accept=".csv,text/csv" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); }} /></label>
         <textarea className="field mt-3 h-44 font-mono text-[13px]" value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={"team,member1,member2,member3\nKelp Capital,Aarav Shah,Meera Iyer,Kabir Rao"} aria-label="Teams CSV" />
-        {csvErrors.length > 0 && <ul className="mt-3 list-disc rounded-xl bg-brass-100 py-3 pl-8 pr-4 text-[14px]">{csvErrors.map((e) => <li key={e}>{e}</li>)}</ul>}
+        {csvErrors.length > 0 && <ul className="mt-3 list-disc rounded-[3px] bg-brass-100 py-3 pl-8 pr-4 text-[14px]">{csvErrors.map((e) => <li key={e}>{e}</li>)}</ul>}
         <div className="mt-5 flex justify-end gap-2">
           <button className="btn btn-line" onClick={() => setCsvOpen(false)}>Cancel</button>
           <button className="btn btn-kelp" disabled={!csv.trim()} onClick={async () => {

@@ -60,8 +60,8 @@ export default function Admin() {
   }, [latestAlert, toast]);
   const alertCount = db.adminAlerts?.length ?? 0;
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="bg-deep text-aqua lg:sticky lg:top-0 lg:h-screen">
+    <div className="min-h-screen lg:grid lg:grid-cols-[17.5rem_1fr]">
+      <aside className="border-r border-[#D9B566]/25 bg-black/50 text-deep lg:sticky lg:top-0 lg:h-screen">
         <div className="flex items-center justify-between px-5 py-5 lg:block">
           <NavLink to="/"><Logo light size={28} /></NavLink>
           <p className="hidden pt-1 text-[13.5px] text-white/90 lg:block">Ministry of Magic</p>
@@ -69,7 +69,7 @@ export default function Admin() {
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:pb-0" aria-label="Admin">
           {NAV.map(([to, label, icon]) => (
             <NavLink key={to} to={to} end
-              className={({ isActive }) => `flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2 text-[15px] font-medium transition-colors ${isActive ? "bg-white/12 bg-white/10 text-white" : "text-white/90 hover:bg-white/5 hover:text-white"}`}>
+              className={({ isActive }) => `flex items-center gap-3 whitespace-nowrap rounded-[3px] px-3 py-2 text-[15px] font-medium transition-colors ${isActive ? "bg-white/12 bg-white/10 text-white" : "text-white/90 hover:bg-white/5 hover:text-white"}`}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[icon]}</svg>
               {label}
               {icon === "bell" && alertCount > 0 && <span className="ml-auto rounded-full bg-coral px-1.5 py-0.5 text-[13px] font-bold text-white" aria-label={`${alertCount} security alerts`}>{alertCount}</span>}
@@ -87,7 +87,7 @@ export default function Admin() {
         </div>
       </aside>
       <div className="min-w-0">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-fin-200/60 bg-foam/90 px-5 py-3 backdrop-blur sm:px-8">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[#D9B566]/25 bg-black/60 px-5 py-3 backdrop-blur sm:px-8">
           <p className="text-[14px] text-deep/80">{db.settings.eventName}{db.demo && <span className="ml-2 rounded-full bg-brass-100 px-2 py-0.5 text-[13px] font-semibold text-brass-600">Demo data</span>}
             {import.meta.env.VITE_BACKEND !== "remote" && <span className="ml-2 rounded-full bg-coral-100 px-2 py-0.5 text-[13px] font-semibold text-coral" title="Changes stay in this browser. Players on other devices won't see them. Use the Vercel version for the real event.">This browser only</span>}</p>
           <div className="flex items-center gap-2">

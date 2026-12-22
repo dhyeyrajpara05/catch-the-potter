@@ -38,7 +38,7 @@ export default function LiveBoard() {
 
   return (
     <div className="sky relative flex min-h-[100dvh] flex-col overflow-hidden lg:h-[100dvh]">
-      <RealmView className="!absolute inset-x-0 top-0 h-[62dvh] lg:h-full lg:!right-[370px] lg:w-auto" castles={views} focus={focus} interactive onPick={(id) => setFocus(focus === id ? null : id)} onReady={(r) => { realm.current = r; }} />
+      <RealmView className="!absolute inset-x-0 top-0 h-[62dvh] lg:h-full lg:!right-[370px] lg:w-auto" castles={views} focus={focus} interactive gloom={phase === "battle" ? 1 : 0} onPick={(id) => setFocus(focus === id ? null : id)} onReady={(r) => { realm.current = r; }} />
       <header className="relative z-10 flex flex-wrap items-center gap-2 p-3 sm:p-4 lg:mr-[370px]">
         <Link to="/" className="hud hidden px-3 py-1.5 sm:block" aria-label="Home"><Logo light size={28} /></Link>
         <p className="hud px-3 py-1.5 font-display text-[18px]">{PHASE_NAME[phase]}{until && <span className="tabular ml-2 text-brass">{mmss(until - now)}</span>}</p>
@@ -55,15 +55,15 @@ export default function LiveBoard() {
           </motion.div>
         )}
       </AnimatePresence>
-      <aside className="relative z-10 mt-[50dvh] flex flex-col gap-4 border-deep bg-foam p-4 lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:w-[370px] lg:overflow-y-auto lg:border-l-4">
-        <div className="flex items-center justify-between gap-2"><h1 className="text-[27px] leading-tight">The Marauder's Map</h1><TimerPill /></div>
+      <aside className="relative z-10 mt-[50dvh] flex flex-col gap-4 border-[#D9B566]/35 bg-gradient-to-b from-black/85 to-black/95 p-4 text-deep lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:w-[370px] lg:overflow-y-auto lg:border-l">
+        <div className="flex items-center justify-between gap-2"><h1 className="text-[23px] leading-tight">The Marauder's Map</h1><TimerPill /></div>
         {hidden ? <p className="panel p-4 font-bold">Scores are hidden for now. The organisers will reveal them soon.</p> : (
           <section>
-            {frozen && <p className="mb-2 rounded-xl bg-brass-100 px-3 py-1.5 text-[14px] font-bold text-brass-600">Scores are frozen until the reveal.</p>}
+            {frozen && <p className="mb-2 rounded-[3px] bg-brass-100 px-3 py-1.5 text-[14px] font-bold text-brass-600">Scores are frozen until the reveal.</p>}
             <ol className="space-y-2">
               {rows.map((r) => { const w = teamWar(db, r.teamId), c = publicCastle(war.config, w, now); return (
                 <motion.li layout key={r.teamId}>
-                  <button onClick={() => setFocus(r.teamId)} className={`flex w-full items-center gap-2.5 rounded-xl border-[3px] px-2.5 py-1.5 text-left ${focus === r.teamId ? "border-deep bg-brass" : "border-deep/80 bg-white"}`}>
+                  <button onClick={() => setFocus(r.teamId)} className={`flex w-full items-center gap-2.5 rounded-[3px] border px-2.5 py-1.5 text-left ${focus === r.teamId ? "border-[#F0D08A] bg-[#D9B566]/20" : "border-[#D9B566]/25 bg-white/5 hover:bg-white/10"}`}>
                     <span className="w-6 text-center font-display text-[22px]">{r.rank}</span>
                     <Badge house={w.house} level={c.level} size={34} />
                     <span className="min-w-0 flex-1"><span className="block truncate font-display text-[17px] leading-tight">{r.teamName}</span><span className="text-[13px] font-bold text-deep/80">{r.solves} solved{c.damaged ? ", castle damaged" : ""}</span></span>

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { SiteHeader } from "../components/SiteHeader";
 import { Footer } from "../components/chrome";
 import { Confetti } from "../components/Confetti";
-import { Badge, Coin, HOUSE } from "../components/icons";
+import { Badge, Coin } from "../components/icons";
 import { publicCastle, teamWar, warOf } from "../data/war";
 import { CountUp, Empty, TypeChip } from "../components/ui";
 import { scoreboard, solves } from "../data/scoring";
@@ -28,11 +28,11 @@ function Chart({ rows, start, end, colourOf }: { rows: ScoreRow[]; start: number
       </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Score over time for the top teams">
         {ticks.map((v) => (
-          <g key={v}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} stroke="#D3D0DA" strokeDasharray="3 4" />
-            <text x={P.l - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#4b4760">{v}</text></g>
+          <g key={v}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} stroke="#a58c5c" strokeDasharray="3 4" />
+            <text x={P.l - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#4a3518">{v}</text></g>
         ))}
-        <text x={P.l} y={H - 6} fontSize="11" fill="#4b4760">{clock(new Date(start).toISOString())}</text>
-        <text x={W - P.r} y={H - 6} fontSize="11" fill="#4b4760" textAnchor="end">{clock(new Date(end).toISOString())}</text>
+        <text x={P.l} y={H - 6} fontSize="11" fill="#4a3518">{clock(new Date(start).toISOString())}</text>
+        <text x={W - P.r} y={H - 6} fontSize="11" fill="#4a3518" textAnchor="end">{clock(new Date(end).toISOString())}</text>
         {top.map((r, i) => {
           let d = `M${x(start)},${y(0)}`;
           let prev = 0;
@@ -51,26 +51,28 @@ function Chart({ rows, start, end, colourOf }: { rows: ScoreRow[]; start: number
   );
 }
 
-const LINE = ["#C8322B", "#1F9A5A", "#2F62C9", "#E0A100", "#8A3FBF", "#0E8FA3", "#E0559B", "#5B5470"];
+const LINE = ["#9C1C1C", "#1B6B43", "#1E4AA8", "#A86F00", "#6A2C91", "#0B6F80", "#A8326F", "#3F3A33"];
 
-/** The skyline: each team is a tower in its house colours, as tall as its score. */
+/** Tall glasses filled with house gems: the higher the score, the fuller the glass. */
 function Skyline({ rows, myTeam }: { rows: ScoreRow[]; myTeam?: string | null }) {
   const db = useDB();
   const max = Math.max(1, ...rows.map((r) => r.score));
+  const GEM = { gryffindor: ["#ff5a4a", "#b3121b", "#4d0308"], slytherin: ["#5dffa8", "#0f8a4f", "#02331b"], ravenclaw: ["#7db4ff", "#1f4fc4", "#071a55"], hufflepuff: ["#ffe07a", "#d29312", "#5a3a02"] };
   return (
-    <figure className="panel sky overflow-x-auto !p-0">
-      <figcaption className="sr-only">Towers show each team's score</figcaption>
-      <ol className="flex min-w-max items-end justify-center gap-3 px-5 pt-16 sm:gap-5">
-        {rows.map((r) => { const H = HOUSE[teamWar(db, r.teamId).house], h = 26 + Math.max(0, r.score / max) * 175; return (
-          <li key={r.teamId} className="flex w-[86px] flex-col items-center">
-            <span className="mb-1 font-display text-[20px] leading-none text-[#13204a]">{r.score}</span>
-            <svg width="70" height="44" viewBox="0 0 70 44" className="relative z-10 -mb-1.5" aria-hidden="true"><path d="M35 3 66 40H4z" fill={H.a} stroke="#1a1430" strokeWidth="4" strokeLinejoin="round" />{r.rank === 1 && r.score > 0 && <circle cx="35" cy="5" r="4.500" fill="#FFC83D" stroke="#1a1430" strokeWidth="2" />}</svg>
-            <motion.div className="relative w-[50px] border-x-4 border-t-4 border-[#1a1430] bg-[#E6DBC6]" initial={{ height: 0 }} animate={{ height: h }} transition={{ type: "spring", stiffness: 60, damping: 13 }}>
-              <span className="absolute inset-y-0 left-0 w-3 bg-black/10" />
-              {h > 60 && <span className="absolute left-1/2 top-4 h-6 w-3 -translate-x-1/2 rounded-t-full border-2 border-[#1a1430] bg-[#FFDF7A]" />}
-              {h > 120 && <span className="absolute left-1/2 top-16 h-6 w-3 -translate-x-1/2 rounded-t-full border-2 border-[#1a1430] bg-[#FFDF7A]" />}
-            </motion.div>
-            <span className={`grid h-[46px] w-full place-items-center border-t-4 border-[#1a1430] px-1 text-center text-[13px] font-extrabold leading-[1.1] ${r.teamId === myTeam ? "bg-brass text-[#4A2D00]" : "bg-[#8FD14F] text-[#16320a]"}`}>{r.teamName}</span>
+    <figure className="night overflow-x-auto">
+      <figcaption className="sr-only">Glasses filled with gems show each team's score</figcaption>
+      <ol className="mx-auto flex w-max items-end gap-4 px-6 pb-5 pt-7 sm:gap-7">
+        {rows.map((r) => { const g = GEM[teamWar(db, r.teamId).house], h = 14 + Math.max(0, r.score / max) * 196; return (
+          <li key={r.teamId} className="flex w-[84px] flex-col items-center">
+            <span className="mb-2 font-display text-[20px] font-bold leading-none text-[#F6E0AC]">{r.score}</span>
+            <div className="h-3 w-[58px] rounded-t-[4px] bg-gradient-to-r from-[#5b3f14] via-[#e8c67c] to-[#5b3f14]" />
+            <div className="relative h-[222px] w-[44px] overflow-hidden border-x border-white/30 bg-gradient-to-r from-white/15 via-white/[.03] to-white/10">
+              <motion.div className="absolute inset-x-0 bottom-0" initial={{ height: 0 }} animate={{ height: h }} transition={{ duration: 1.5, ease: [0.2, 0.7, 0.2, 1] }}
+                style={{ backgroundColor: g[2], backgroundImage: `radial-gradient(circle at 38% 32%, #fff 0 5%, ${g[0]} 16%, ${g[1]} 46%, ${g[2]} 72%, transparent 74%), radial-gradient(circle at 38% 32%, #fff 0 5%, ${g[0]} 16%, ${g[1]} 46%, ${g[2]} 72%, transparent 74%)`, backgroundSize: "15px 14px", backgroundPosition: "0 0, 7.5px 7px", boxShadow: `0 0 26px ${g[1]}` }} />
+              <span className="absolute inset-y-0 left-[7px] w-[5px] bg-gradient-to-b from-white/50 via-white/10 to-white/30 blur-[1px]" />
+            </div>
+            <div className="h-4 w-[64px] rounded-b-[4px] bg-gradient-to-r from-[#5b3f14] via-[#e8c67c] to-[#5b3f14]" />
+            <span className={`mt-2.5 min-h-[34px] text-center text-[14.5px] leading-[1.15] ${r.teamId === myTeam ? "font-bold text-[#F0D08A]" : ""}`}>{r.teamName}</span>
           </li>); })}
       </ol>
     </figure>
@@ -138,7 +140,7 @@ export default function Scoreboard() {
             {party > 0 && <Confetti fire={party} />}
             {party > 0 && (
               <motion.p key={`lead-${party}`} initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} role="status"
-                className="mt-6 rounded-2xl bg-brass px-5 py-3 text-[15px] font-semibold text-deep">New leader: {rows[0].teamName} takes the lead.</motion.p>
+                className="mt-6 rounded-[3px] bg-brass px-5 py-3 text-[15px] font-semibold text-deep">New leader: {rows[0].teamName} takes the lead.</motion.p>
             )}
             <div className="mt-8"><Skyline rows={rows} myTeam={user?.teamId} /></div>
             <div className="mt-6"><Chart rows={rows} start={start} end={end} colourOf={colourOf} /></div>
@@ -149,9 +151,9 @@ export default function Scoreboard() {
                   const expanded = open === r.teamId;
                   return (
                     <motion.li layout key={r.teamId} transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                      className={`overflow-hidden rounded-2xl border-[3px] border-deep/90 ${mine ? "bg-brass-100" : "bg-white"}`}>
+                      className={`panel overflow-hidden ${mine ? "outline outline-2 outline-[#F0D08A]" : ""}`}>
                       <button className="flex w-full items-center gap-4 px-4 py-3.5 text-left sm:px-5" onClick={() => setOpen(expanded ? null : r.teamId)} aria-expanded={expanded}>
-                        <span className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-full font-display text-[15px] font-bold ${r.rank === 1 && r.score > 0 ? "bg-brass text-deep" : "bg-foam text-deep/80"}`}>
+                        <span className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-full font-display text-[15px] font-bold ${r.rank === 1 && r.score > 0 ? "bg-brass text-deep" : "bg-aqua-200 text-deep/80"}`}>
                           {r.rank}
                           {r.rank === 1 && r.score > 0 && <span className="absolute -top-3 text-[15px]" aria-label="leader">👑</span>}
                         </span>
@@ -177,7 +179,7 @@ export default function Scoreboard() {
                               {r.members.map((m) => (
                                 <li key={m.userId} className="grid grid-cols-[9rem_1fr_4.5rem] items-center gap-3 text-[14px] sm:grid-cols-[12rem_1fr_5rem]">
                                   <span className="truncate">{m.name}</span>
-                                  <span className="h-2 overflow-hidden rounded-full bg-foam">
+                                  <span className="h-2 overflow-hidden rounded-full bg-aqua-200">
                                     <motion.span className="block h-full rounded-full bg-kelp" initial={{ width: 0 }} animate={{ width: `${r.score + r.hintCost ? (m.points / (r.score + r.hintCost)) * 100 : 0}%` }} />
                                   </span>
                                   <span className="tabular text-right font-semibold">{m.points}</span>
@@ -209,7 +211,7 @@ export default function Scoreboard() {
                       const mine = user?.teamId === s.teamId;
                       return (
                         <motion.li key={`${s.teamId}:${s.challengeId}:${s.at}`} layout
-                          initial={{ opacity: 0, backgroundColor: "#DCF1E8" }} animate={{ opacity: 1, backgroundColor: "#ffffff" }}
+                          initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
                           transition={{ duration: 1.1 }}
                           className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[14px]">
                           <span className="flex min-w-0 flex-wrap items-center gap-2">

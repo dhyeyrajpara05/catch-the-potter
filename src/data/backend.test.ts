@@ -316,17 +316,17 @@ describe("csv", () => {
 describe("wrong-flag animations", () => {
   it("keeps a chosen animation, and falls back to random for anything unknown", async () => {
     const { cleanEffect, EFFECTS } = await import("./sounds");
-    expect(EFFECTS.map((e) => e.id)).toEqual(["snap", "fizzle", "toad"]);
-    expect(cleanEffect("toad")).toBe("toad");
+    expect(EFFECTS.map((e) => e.id)).toEqual(["snap", "fizzle", "hex"]);
+    expect(cleanEffect("hex")).toBe("hex");
     expect(cleanEffect("random")).toBe("random");
     expect(cleanEffect("<script>")).toBe("random");
     expect(cleanEffect(undefined)).toBe("random");
   });
   it("gives the correct flag its own animations", async () => {
     const { cleanEffect, DEAL_EFFECTS } = await import("./sounds");
-    expect(DEAL_EFFECTS.map((e) => e.id)).toEqual(["chest", "stars", "rain"]);
-    expect(cleanEffect("chest", "correct")).toBe("chest");
-    expect(cleanEffect("toad", "correct")).toBe("random");
-    expect(cleanEffect("chest", "wrong")).toBe("random");
+    expect(DEAL_EFFECTS.map((e) => e.id)).toEqual(["light", "embers", "rain"]);
+    expect(cleanEffect("light", "correct")).toBe("light");
+    expect(cleanEffect("hex", "correct")).toBe("random");
+    expect(cleanEffect("light", "wrong")).toBe("random");
   });
 });

@@ -5,9 +5,9 @@ import { countdown, elapsed } from "../lib/format";
 /** Shared footer on every page. */
 export function Footer({ dark: _ = false }: { dark?: boolean }) {
   return (
-    <footer className="mt-auto bg-deep text-white">
+    <footer className="mt-auto border-t border-[#D9B566]/25 bg-black/45 text-[#D8CBAA]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-5 py-6 text-[14px] sm:px-8">
-        <p className="font-display text-[18px]">Deakin Research &amp; Technology Club</p>
+        <p className="font-display text-[16px] font-bold">Deakin Research &amp; Technology Club</p>
         <p className="max-w-2xl">An unofficial, non-commercial student event with original artwork. Not affiliated with or endorsed by the owners of Harry Potter.</p>
       </div>
     </footer>
@@ -38,7 +38,7 @@ export function TimerPill({ dark = false }: { dark?: boolean }) {
   const label = t.status === "live" ? (t.unlimited ? "elapsed" : "left") : t.status === "ended" ? "Time's up" : t.unlimited ? "No time limit" : "Not started";
   return (
     <span role="timer" aria-live="off" aria-label={`Event timer ${t.text} ${label}`}
-      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-1.5 text-[14px] font-extrabold ${low ? "bg-coral text-white" : dark ? "bg-deep/80 text-white" : "bg-deep text-white"}`}>
+      className={`inline-flex items-center gap-2 whitespace-nowrap rounded-[3px] px-3 py-1.5 text-[14px] font-bold ${low ? "bg-coral text-white" : dark ? "hud" : "hud"}`}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
       {t.status === "ended" ? "Time's up" : <><span className="tabular font-display text-[17px]">{t.text}</span><span>{label}</span></>}
     </span>
@@ -52,8 +52,8 @@ export function BigTimer({ dark = true }: { dark?: boolean }) {
   return (
     <div className="flex items-center gap-5">
       <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
-        <circle cx="66" cy="66" r={r} stroke={dark ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.1)"} strokeWidth="10" fill="none" />
-        <circle cx="66" cy="66" r={r} stroke={t.status === "live" && t.left < 15 * 60_000 ? "#EC5A45" : "#FFC83D"} strokeWidth="10" fill="none"
+        <circle cx="66" cy="66" r={r} stroke={dark ? "rgba(217,181,102,.22)" : "rgba(80,55,20,.25)"} strokeWidth="3" fill="none" />
+        <circle cx="66" cy="66" r={r} stroke={t.status === "live" && t.left < 15 * 60_000 ? "#D2503C" : "#D9B566"} strokeWidth="3" fill="none"
           strokeDasharray={circ} strokeDashoffset={circ * t.fraction} strokeLinecap="round" transform="rotate(-90 66 66)" style={{ transition: "stroke-dashoffset 1s linear" }} />
       </svg>
       <div role="timer" aria-label={`Time remaining ${t.text}`}>

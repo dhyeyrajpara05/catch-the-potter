@@ -1,52 +1,64 @@
+import { useId } from "react";
 import type { HouseId } from "../data/war";
 
 type P = { size?: number; className?: string };
-const S = ({ size = 22, className = "", children }: P & { children: React.ReactNode }) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" className={`shrink-0 ${className}`} aria-hidden="true">{children}</svg>
-);
-export const Coin = (p: P) => <S {...p}><circle cx="16" cy="17" r="13" fill="#9A5E00" /><circle cx="16" cy="15" r="13" fill="#FFC83D" stroke="#7A4A00" strokeWidth="2" /><circle cx="16" cy="15" r="8.6" fill="none" stroke="#D8930C" strokeWidth="2" /><path d="M16 9.4l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-1.9-3.5 1.9.8-3.9-2.9-2.7 3.9-.5z" fill="#fff3b8" /></S>;
-export const ShieldIcon = (p: P) => <S {...p}><path d="M16 2 28 6v9c0 8-5.4 12.8-12 15C9.4 27.8 4 23 4 15V6z" fill="#58C6FF" stroke="#0F3F70" strokeWidth="2.4" strokeLinejoin="round" /><path d="M16 5.6V26c-5-2-8.6-5.500-8.600-11V8.500z" fill="#A8E3FF" /></S>;
-export const Helmet = (p: P) => <S {...p}><path d="M5 18C5 9 10 5 16 5s11 4 11 13v9H5z" fill="#B9C4D1" stroke="#2C3446" strokeWidth="2.4" strokeLinejoin="round" /><path d="M9 16h14v4H9z" fill="#2C3446" /><path d="M16 5c0-3 3-4 6-3-1 3-3 4-6 4z" fill="#E2452F" stroke="#2C3446" strokeWidth="1.600" /></S>;
-export const CastleIcon = (p: P) => <S {...p}><path d="M4 29V13h4V9h4v4h8V9h4v4h4v16z" fill="#E8DCC4" stroke="#3B2A18" strokeWidth="2.200" strokeLinejoin="round" /><path d="M5.500 9.500 10 3l4.500 6.500zM17.500 9.500 22 3l4.500 6.500z" fill="#D8382D" stroke="#3B2A18" strokeWidth="2" strokeLinejoin="round" /><path d="M13 29v-6a3 3 0 0 1 6 0v6z" fill="#7A4A25" stroke="#3B2A18" strokeWidth="2" /></S>;
-export const Wand = (p: P) => <S {...p}><path d="M4 28 20 12" stroke="#3B2412" strokeWidth="6" strokeLinecap="round" /><path d="M4 28 20 12" stroke="#A5662F" strokeWidth="3" strokeLinecap="round" /><path d="m23 2 1.800 4.700L29.500 8.500 24.800 10.300 23 15l-1.800-4.700L16.500 8.500l4.700-1.800z" fill="#FFE27A" stroke="#8A5A00" strokeWidth="1.500" strokeLinejoin="round" /></S>;
-export const Scroll = (p: P) => <S {...p}><path d="M8 5h17v20a4 4 0 0 1-4 4H8z" fill="#FBEBC6" stroke="#5B3B14" strokeWidth="2.200" strokeLinejoin="round" /><path d="M8 5a3.500 3.500 0 0 0-3.500 3.500V11H8zM12 12h9M12 17h9M12 22h6" fill="none" stroke="#5B3B14" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" /></S>;
-export const Book = (p: P) => <S {...p}><path d="M5 5h19a3 3 0 0 1 3 3v20H8a3 3 0 0 1-3-3z" fill="#8A3FBF" stroke="#2E1046" strokeWidth="2.200" strokeLinejoin="round" /><path d="M8 23h19v5H8a2.500 2.500 0 0 1 0-5z" fill="#FFF3D6" stroke="#2E1046" strokeWidth="2" /><path d="m16 8 1.700 3.500 3.800.500-2.800 2.700.700 3.800-3.400-1.800-3.400 1.800.700-3.800-2.800-2.700 3.800-.500z" fill="#FFD65C" /></S>;
-export const Hammer = (p: P) => <S {...p}><path d="m17 15-11 11" stroke="#3B2412" strokeWidth="7" strokeLinecap="round" /><path d="m17 15-11 11" stroke="#C07F3C" strokeWidth="3.600" strokeLinecap="round" /><path d="m13 7 5-4 11 11-4 5z" fill="#AAB6C4" stroke="#2C3446" strokeWidth="2.200" strokeLinejoin="round" /></S>;
-export const Swords = (p: P) => <S {...p}><g stroke="#2C3446" strokeWidth="2" strokeLinejoin="round"><path d="M4 3h5l14 15-4 4L4 8z" fill="#DDE6EF" /><path d="M28 3h-5L9 18l4 4L28 8z" fill="#F4F8FC" /><path d="m21 24 4-5 4 7-3 3zM11 24l-4-5-4 7 3 3z" fill="#E0A030" /></g></S>;
-export const MapIcon = (p: P) => <S {...p}><path d="m3 7 8-3 10 3 8-3v21l-8 3-10-3-8 3z" fill="#FBEBC6" stroke="#5B3B14" strokeWidth="2.200" strokeLinejoin="round" /><path d="M11 4v21M21 7v21" stroke="#5B3B14" strokeWidth="1.600" /><path d="m13.500 13 5 5m0-5-5 5" stroke="#D23A2E" strokeWidth="2.600" strokeLinecap="round" /></S>;
-export const Eye = (p: P) => <S {...p}><path d="M2 16C6 9 11 6 16 6s10 3 14 10c-4 7-9 10-14 10S6 23 2 16z" fill="#fff" stroke="#2C3446" strokeWidth="2.200" /><circle cx="16" cy="16" r="6" fill="#4FB7FF" stroke="#2C3446" strokeWidth="2" /><circle cx="16" cy="16" r="2.500" fill="#1a2030" /></S>;
-export const Home = (p: P) => <S {...p}><path d="M4 16 16 5l12 11v12H4z" fill="#FFE3A8" stroke="#3B2A18" strokeWidth="2.200" strokeLinejoin="round" /><path d="M2 17 16 4l14 13" fill="none" stroke="#C8322B" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></S>;
+/** Engraved line icons: one ink, taken from the surrounding text. */
+const S = ({ size = 22, className = "", children }: P & { children: React.ReactNode }) => <svg width={size} height={size} viewBox="0 0 32 32" className={`engraved shrink-0 ${className}`} aria-hidden="true">{children}</svg>;
+/** The one icon that keeps its metal: Galleons are always gold. */
+export const Coin = ({ size = 22, className = "" }: P) => { const id = `gal${useId()}`; return (
+  <svg width={size} height={size} viewBox="0 0 32 32" className={`shrink-0 ${className}`} aria-hidden="true">
+    <defs><radialGradient id={id} cx=".36" cy=".3" r=".85"><stop offset="0" stopColor="#FFF1BE" /><stop offset=".4" stopColor="#DDAE4B" /><stop offset=".8" stopColor="#8C5E17" /><stop offset="1" stopColor="#5B3A0A" /></radialGradient></defs>
+    <circle cx="16" cy="16" r="14" fill={`url(#${id})`} stroke="#4a2f08" strokeWidth="1" /><circle cx="16" cy="16" r="11" fill="none" stroke="#6e4810" strokeWidth="1" /><circle cx="16" cy="16.700" r="11" fill="none" stroke="#FFE9A8" strokeWidth=".6" opacity=".7" />
+    <path d="M20 11.500a6 6 0 1 0 .3 8.800V16.500h-4" fill="none" stroke="#5f3d0b" strokeWidth="1.900" strokeLinecap="round" />
+  </svg>
+); };
+export const ShieldIcon = (p: P) => <S {...p}><path d="M16 3 27 6.500v8.500c0 7.500-5 12-11 14C10 27 5 22.500 5 15V6.500z" /><path d="M16 7v18M9 13h14" /></S>;
+export const Helmet = (p: P) => <S {...p}><path d="M7 27V15c0-6 4-10 9-10s9 4 9 10v12l-6-3v-7h-6v7z" /><path d="M9 14h14M16 5V2M16 14v3" /></S>;
+export const CastleIcon = (p: P) => <S {...p}><path d="M4 28V14l3-6 3 6v14M22 28V14l3-6 3 6v14M10 18h3v-7l3-8 3 8v7h3M13 28v-5a3 3 0 0 1 6 0v5M3 28h26M16 13v2" /></S>;
+export const Wand = (p: P) => <S {...p}><path d="M4 28 21 11M4 28l6-4M25 4v6M22 7h6M28 13v3M26.500 14.500h3M17 4v2" /></S>;
+export const Scroll = (p: P) => <S {...p}><path d="M9 5h16v19a4 4 0 0 1-4 4H8M9 5a3 3 0 0 0-3 3v3h3zM9 11v13a4 4 0 0 1-4 4 3 3 0 0 1-2-1M13 11h8M13 16h8M13 21h5" /></S>;
+export const Book = (p: P) => <S {...p}><path d="M16 8C12 5 8 5 3 6v19c5-1 9-1 13 2 4-3 8-3 13-2V6c-5-1-9-1-13 2zM16 8v19M7 11c2 0 4 0 6 1M7 16c2 0 4 0 6 1M25 11c-2 0-4 0-6 1M25 16c-2 0-4 0-6 1" /></S>;
+export const Hammer = (p: P) => <S {...p}><path d="M4 28h24M7 28V17h7v11M14 28V9h6v19M20 28V14h5v14M17 9V4M14 13h6M9 21h3" /></S>;
+export const Swords = (p: P) => <S {...p}><path d="M5 4l16 17M27 4 11 21M5 4v4l13 14M27 4v4L14 22M19 24l5-5M8 19l5 5M22 22l5 5M10 22l-5 5" /></S>;
+export const MapIcon = (p: P) => <S {...p}><path d="m3 7 8-3 10 3 8-3v21l-8 3-10-3-8 3zM11 4v21M21 7v21" /></S>;
+export const Eye = (p: P) => <S {...p}><path d="M2 16c4-6 9-9 14-9s10 3 14 9c-4 6-9 9-14 9S6 22 2 16z" /><circle cx="16" cy="16" r="5" /><circle cx="16" cy="16" r="1.500" /></S>;
+export const Home = (p: P) => <S {...p}><path d="M4 15 16 5l12 10M7 13v14h18V13M13 27v-6a3 3 0 0 1 6 0v6" /></S>;
 
-export const HOUSE: Record<HouseId, { name: string; motto: string; a: string; b: string; ink: string }> = {
-  gryffindor: { name: "Gryffindor", motto: "Bold first, clever second.", a: "#C8322B", b: "#F5B92E", ink: "#fff" },
-  slytherin: { name: "Slytherin", motto: "Patience, then the perfect strike.", a: "#1F9A5A", b: "#DCE4E8", ink: "#fff" },
-  ravenclaw: { name: "Ravenclaw", motto: "Think twice, solve once.", a: "#2F62C9", b: "#D99A4E", ink: "#fff" },
-  hufflepuff: { name: "Hufflepuff", motto: "Steady hands build tall towers.", a: "#FFC62B", b: "#3A2A18", ink: "#3A2A18" },
+export const HOUSE: Record<HouseId, { name: string; motto: string; a: string; dark: string; b: string; ink: string }> = {
+  gryffindor: { name: "Gryffindor", motto: "Bold first, clever second.", a: "#8E1B1B", dark: "#3d0a0a", b: "#D9A441", ink: "#F3E3BD" },
+  slytherin: { name: "Slytherin", motto: "Patience, then the perfect strike.", a: "#14613F", dark: "#06281a", b: "#C3CDD0", ink: "#EAF1EC" },
+  ravenclaw: { name: "Ravenclaw", motto: "Think twice, solve once.", a: "#22489C", dark: "#0b1a42", b: "#C08F5A", ink: "#E9EDF8" },
+  hufflepuff: { name: "Hufflepuff", motto: "Steady hands build tall towers.", a: "#B98612", dark: "#3d2a05", b: "#1c140a", ink: "#1c140a" },
 };
-/** Our own house badge: a two-colour shield with the initial and a gem. Not a copy of any official crest. */
+/** Our own house badge: enamel on a metal shield, with the initial or castle level. Not a copy of any official crest. */
 export function Badge({ house, size = 40, level }: { house: HouseId; size?: number; level?: number }) {
-  const h = HOUSE[house];
+  const h = HOUSE[house], id = `bd${useId()}`;
   return (
-    <svg width={size} height={size * 1.12} viewBox="0 0 50 56" className="shrink-0" role="img" aria-label={`${h.name}${level === undefined ? "" : `, castle level ${level}`}`}>
-      <path d="M25 2.500 46 9v18c0 14-9 22.500-21 26.500C13 49.500 4 41 4 27V9z" fill={h.a} stroke="#1a1430" strokeWidth="3.500" strokeLinejoin="round" />
-      <path d="M25 7 42 12v15c0 11-7 18-17 21.500z" fill="#000" opacity=".14" />
-      <path d="M25 6.500 42.300 12v15.500c0 11.200-7 17.800-17.300 21.500C14.700 45.300 7.700 38.700 7.700 27.500V12z" fill="none" stroke={h.b} strokeWidth="2.200" />
-      <text x="25" y="36" textAnchor="middle" fontFamily="Lilita One" fontSize={level !== undefined ? 27 : 26} fill={h.ink} stroke={h.ink === "#fff" ? "#1a1430" : "none"} strokeWidth="4" style={{ paintOrder: "stroke" }}>{level ?? h.name[0]}</text>
+    <svg width={size} height={size * 1.14} viewBox="0 0 50 57" className="shrink-0" role="img" aria-label={`${h.name}${level === undefined ? "" : `, castle level ${level}`}`}>
+      <defs>
+        <linearGradient id={`${id}m`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFF0C4" /><stop offset=".35" stopColor="#B88A3C" /><stop offset=".6" stopColor="#6B4A17" /><stop offset="1" stopColor="#E0BC70" /></linearGradient>
+        <radialGradient id={`${id}e`} cx=".4" cy=".25" r=".95"><stop offset="0" stopColor={h.a} /><stop offset="1" stopColor={h.dark} /></radialGradient>
+      </defs>
+      <path d="M25 1.500c6 4 13 5.500 21 5.500v20c0 15-9 23.500-21 28.500C13 50.500 4 42 4 27V7c8 0 15-1.500 21-5.500z" fill={`url(#${id}m)`} stroke="#120c04" strokeWidth="1.200" />
+      <path d="M25 6c5.500 3.200 11 4.600 17.500 4.900V27c0 12.500-7.200 19.700-17.500 24.200C14.700 46.700 7.500 39.500 7.500 27V10.900C14 10.600 19.500 9.200 25 6z" fill={`url(#${id}e)`} stroke="#120c04" strokeWidth=".8" />
+      <path d="M25 9.500c5 2.700 9.500 3.900 14.500 4.200V27c0 11-6 17-14.500 21-8.500-4-14.500-10-14.500-21V13.700C15.500 13.400 20 12.200 25 9.500z" fill="none" stroke={h.b} strokeWidth=".9" opacity=".85" />
+      <text x="25" y="36" textAnchor="middle" fontFamily="Cinzel" fontWeight="700" fontSize="22" fill={h.ink}>{level ?? h.name[0]}</text>
     </svg>
   );
 }
 
 export const SPELL_LOOK: Record<string, { c: string; d: string }> = {
-  expelliarmus: { c: "#FF5A4D", d: "M18 3 7 18h7l-2 11 13-17h-8z" },
-  stupefy: { c: "#FF3B7A", d: "m16 3 3.500 9H29l-7.500 5.700L24.300 28 16 21.800 7.700 28l2.800-10.300L3 12h9.500z" },
-  incendio: { c: "#FF8A1F", d: "M17 2c1 6 8 8 8 16a9 9 0 0 1-18 0c0-4 2-6 4-9 1 3 2 4 3 4 1-4 0-7 3-11z" },
-  confringo: { c: "#FFB01F", d: "m16 2 3 8 7-4-3 8 7 3-8 3 2 8-7-4-3 7-3-7-6 4 2-8-6-3 7-3-4-8 7 4z" },
-  reducto: { c: "#35A7FF", d: "M4 6 14 3l1 10-9 4zM18 4l10 5-6 7-6-3zM5 20l9-4 3 6-7 7zM19 18l9-2-1 11-9-3z" },
-  bombarda: { c: "#B06BFF", d: "M13 11a9 9 0 1 0 7 7l3-3-7-7zM23 9c2-2 2-4 5-5" },
-  "bombarda-maxima": { c: "#8A3FFC", d: "M10 14a7.500 7.500 0 1 0 6 6l2-2-6-6zM23 4a6 6 0 1 0 6 6l1-2-5-5zM16 8l3 3" },
-  fiendfyre: { c: "#FF4A12", d: "M16 1c0 5 4 6 4 10 2-1 2-3 2-5 5 5 6 9 6 13a12 11 0 0 1-24 0c0-5 3-7 4-11 2 1 3 3 3 5 3-3 5-6 5-12z" },
+  expelliarmus: { c: "#ff5038", d: "M18 3 8 17h7l-3 12 12-16h-7z" },
+  stupefy: { c: "#ff3a6e", d: "M16 3v26M3 16h26M7 7l18 18M25 7 7 25" },
+  incendio: { c: "#ff8a24", d: "M16 3c1 6 7 8 7 15a7 7 0 0 1-14 0c0-3 1-5 3-7 0 3 1 4 2 4 2-4 0-8 2-12zM16 28v2" },
+  confringo: { c: "#ffb42e", d: "M16 11l2-8 2 9 8-4-5 7 7 3-8 2 3 8-7-5-4 7-1-8-8 2 5-6-7-4 8-1-2-8z" },
+  reducto: { c: "#49a8ff", d: "M16 4 26 10v12l-10 6-10-6V10zM16 4v10l-6 5M16 14l10 4M10 19l-4-3M13 28l3-14" },
+  bombarda: { c: "#b98bff", d: "M16 9a8 8 0 1 0 .1 0zM16 13a4 4 0 0 1 4 4M16 9V4M4 27h4M24 27h4M6 6l3 3M26 6l-3 3" },
+  "bombarda-maxima": { c: "#9a5cff", d: "M16 8a8 8 0 1 0 .1 0zM16 3a13 13 0 1 0 .1 0zM16 12a4 4 0 1 0 .1 0z" },
+  fiendfyre: { c: "#ff5a1c", d: "M5 24c4 4 14 5 19 0 5-6 1-11-4-11-4 0-6 3-4 5 2 1 4 0 4-1M5 24c-2-5 1-9 4-11 0-4 3-8 8-10-1 4 2 5 5 5M5 24l-2 4" },
 };
+/** Each spell is a glowing sigil. */
 export function SpellIcon({ id, size = 34 }: { id: string; size?: number }) {
   const s = SPELL_LOOK[id] ?? SPELL_LOOK.stupefy;
-  return <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true"><path d={s.d} fill={s.c} stroke="#1a1430" strokeWidth="2.200" strokeLinejoin="round" strokeLinecap="round" /></svg>;
+  return <svg width={size} height={size} viewBox="0 0 32 32" className="shrink-0" style={{ background: "radial-gradient(circle, #1d1a24, #07070c)", borderRadius: "50%", border: "1px solid rgb(217 181 102 / .6)" }} aria-hidden="true"><g transform="translate(5.600 5.600) scale(.65)" fill="none" stroke={s.c} strokeLinecap="round" strokeLinejoin="round"><path d={s.d} strokeWidth="6" opacity=".28" /><path d={s.d} strokeWidth="2" /><path d={s.d} strokeWidth=".7" stroke="#fff" opacity=".8" /></g></svg>;
 }

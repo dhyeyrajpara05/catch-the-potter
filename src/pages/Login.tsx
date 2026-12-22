@@ -59,19 +59,19 @@ export default function Login() {
     <div className="flex min-h-screen flex-col">
       <div className="grid flex-1 md:grid-cols-[.9fr_1.1fr]">
         <div className="sky relative hidden overflow-hidden md:block">
-          <RealmView className="!absolute inset-0" castles={preview} focus="preview" labels={false} spin clouds={4} />
+          <RealmView className="!absolute inset-0" castles={preview} focus="preview" labels={false} spin />
           <div className="pointer-events-none relative flex h-full flex-col justify-between p-8">
             <Link to="/" className="hud pointer-events-auto w-fit px-3 py-1.5"><Logo light /></Link>
-            {team ? <p className="inked font-display text-[34px] leading-tight">{team.name}<br /><span className="text-brass">{HOUSE[house].name}</span></p>
-              : <p className="inked max-w-sm font-display text-[34px] leading-tight">Log in as yourself. Fight as a team.</p>}
+            {team ? <p className="inked font-display text-[32px] font-bold leading-tight">{team.name}<br /><span className="text-brass">{HOUSE[house].name}</span></p>
+              : <p className="inked max-w-sm font-display text-[32px] font-bold leading-tight">Log in as yourself. Fight as a team.</p>}
           </div>
         </div>
         <div className="flex flex-col justify-center px-6 py-12 sm:px-14">
           <Link to="/" className="mb-10 md:hidden"><Logo /></Link>
-          <div className="mb-8 inline-flex w-fit rounded-xl border-[3px] border-deep bg-white p-1" role="tablist">
+          <div className="mb-8 inline-flex w-fit rounded-[3px] border border-[#D9B566]/50 bg-black/40 p-1" role="tablist">
             {(["team", "admin"] as const).map((m) => (
               <button key={m} role="tab" aria-selected={mode === m} onClick={() => switchMode(m)}
-                className={`rounded-lg px-4 py-1.5 font-display text-[17px] ${mode === m ? "bg-deep text-white" : "text-deep/80"}`}>
+                className={`rounded-[3px] px-4 py-1.5 font-display text-[14.5px] font-bold ${mode === m ? "bg-[#D9B566] text-[#241604]" : "text-deep"}`}>
                 {m === "team" ? "Team member" : "Organiser"}
               </button>
             ))}
@@ -80,7 +80,7 @@ export default function Login() {
           <form onSubmit={submit} className="max-w-md">
             {mode === "team" ? (
               <>
-                <h1 className="text-[36px]">Log in to your team</h1>
+                <h1 className="text-[32px]">Log in to your team</h1>
                 <p className="mt-2 text-[15px] text-deep/80">Pick your team, then your name, then type the password from your team sheet.</p>
                 <fieldset className="mt-7">
                   <legend className="label">1. Your team</legend>
@@ -90,7 +90,7 @@ export default function Login() {
                       {[...db.teams].sort((a, b) => a.name.localeCompare(b.name)).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
                     </select>
                   )}
-                  {team && <p className="mt-2 flex items-center gap-2 text-[15px] font-extrabold"><Badge house={house} size={26} />{HOUSE[house].name}</p>}
+                  {team && <p className="mt-2 flex items-center gap-2 text-[15px] font-bold"><Badge house={house} size={26} />{HOUSE[house].name}</p>}
                 </fieldset>
                 <AnimatePresence>
                   {team && (
@@ -99,8 +99,8 @@ export default function Login() {
                       <div className="grid gap-2 sm:grid-cols-3">
                         {members.map((m) => (
                           <button type="button" key={m.id} onClick={() => { setMemberId(m.id); setError(""); }} aria-pressed={memberId === m.id}
-                            className={`rounded-xl border-[3px] px-3 py-3 text-left text-[15.5px] font-bold transition-colors ${memberId === m.id ? "border-deep bg-brass text-[#4A2D00]" : "border-deep/40 bg-white hover:border-deep"}`}>
-                            <span className="mb-1.5 grid h-8 w-8 place-items-center rounded-full bg-deep font-display text-[15px] text-white">{m.displayName.split(" ").map((p) => p[0]).slice(0, 2).join("")}</span>
+                            className={`rounded-[3px] border px-3 py-3 text-left text-[15.5px] font-bold transition-colors ${memberId === m.id ? "border-[#6E5528] bg-brass text-[#2b1d10]" : "border-[#6E5528] bg-white hover:border-[#6E5528]"}`}>
+                            <span className="mb-1.5 grid h-8 w-8 place-items-center rounded-full bg-[#3a2712] font-display text-[14px] font-bold text-[#F0D08A]">{m.displayName.split(" ").map((p) => p[0]).slice(0, 2).join("")}</span>
                             {m.displayName}
                           </button>
                         ))}
@@ -117,7 +117,7 @@ export default function Login() {
               </>
             ) : (
               <>
-                <h1 className="text-[36px]">Organiser login</h1>
+                <h1 className="text-[32px]">Organiser login</h1>
                 <p className="mt-2 text-[15px] text-deep/80">For the admin dashboard.</p>
                 <div className="mt-7 space-y-4">
                   <div><label className="label" htmlFor="u">Username</label><input id="u" className="field" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required /></div>
@@ -130,16 +130,16 @@ export default function Login() {
                 <TurnstileWidget siteKey={siteKey} action="login" resetKey={turnstileReset} onToken={setTurnstileToken} />
               </div>
             )}
-            {error && <p role="alert" className="mt-4 rounded-xl bg-coral-100 px-3.5 py-2.5 text-[14px] text-coral">{error}</p>}
+            {error && <p role="alert" className="mt-4 rounded-[3px] bg-coral-100 px-3.5 py-2.5 text-[14px] text-coral">{error}</p>}
             {(mode === "admin" || member) && (
-              <button className="btn btn-kelp mt-6 w-full !py-3 !text-[21px]" disabled={busy || (!!siteKey && !turnstileToken)}>
+              <button className="btn btn-brass mt-6 w-full !py-3 !text-[17px]" disabled={busy || (!!siteKey && !turnstileToken)}>
                 {busy ? "Checking…" : siteKey && !turnstileToken ? "Waiting for verification…" : mode === "team" ? `Log in as ${member!.displayName.split(" ")[0]}` : "Log in"}
               </button>
             )}
           </form>
 
           {db.demo && (
-            <div className="mt-10 max-w-md rounded-2xl border-[3px] border-dashed border-deep/40 bg-white p-4 text-[13.5px] text-deep/80">
+            <div className="panel mt-10 max-w-md p-5 text-[13.5px] text-deep/80">
               <p className="font-semibold text-deep">Exploring the demo?</p>
               <p className="mt-1">Any demo team member's password is <code className="font-mono">{DEMO_PLAYER_PASSWORD}</code>.</p>
               <p>Organiser: <code className="font-mono">{DEMO_ADMIN.username}</code> / <code className="font-mono">{DEMO_ADMIN.password}</code></p>

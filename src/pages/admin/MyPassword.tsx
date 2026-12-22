@@ -37,8 +37,8 @@ export default function MyPassword() {
         <div><label className="label" htmlFor="mp-c">Current password</label><input id="mp-c" className="field" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} required /></div>
         <div><label className="label" htmlFor="mp-n">New password (10+ characters, letters and numbers)</label><input id="mp-n" className="field" type="password" autoComplete="new-password" minLength={10} value={next} onChange={(e) => setNext(e.target.value)} required /></div>
         <div><label className="label" htmlFor="mp-a">New password again</label><input id="mp-a" className="field" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} required /></div>
-        {error && <p role="alert" className="rounded-xl bg-coral-100 px-3.5 py-2.5 text-[14px] text-coral">{error}</p>}
-        {done && <p role="status" className="rounded-xl bg-kelp-100 px-3.5 py-2.5 text-[14px] text-kelp-600">Password changed. Use the new one next time you log in.</p>}
+        {error && <p role="alert" className="rounded-[3px] bg-coral-100 px-3.5 py-2.5 text-[14px] text-coral">{error}</p>}
+        {done && <p role="status" className="rounded-[3px] bg-kelp-100 px-3.5 py-2.5 text-[14px] text-kelp-600">Password changed. Use the new one next time you log in.</p>}
         <button className="btn btn-kelp w-full" disabled={busy}>Save password</button>
       </form>
     </div>

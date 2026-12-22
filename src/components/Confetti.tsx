@@ -13,7 +13,7 @@ export function Confetti({ fire }: { fire: number }) {
         <motion.div key={n} exit={{ opacity: 0 }} className="pointer-events-none fixed inset-0 z-[70] overflow-hidden" aria-hidden="true">
           {Array.from({ length: 44 }, (_, i) => (
             <motion.span key={i} className="absolute block" style={{ left: `${(i * 37) % 100}%`, top: -40 }} animate={{ y: "115vh", rotate: 400 + i * 20 }} transition={{ duration: 2 + (i % 5) * 0.3, delay: (i % 9) * 0.1, ease: "easeIn" }}>
-              {i % 3 === 0 ? <Coin size={26} /> : <span className="block h-4 w-2.5 rounded-sm" style={{ background: ["#C8322B", "#1F9A5A", "#2F62C9", "#FFC62B"][i % 4] }} />}
+              {i % 3 === 0 ? <Coin size={26} /> : <span className="block h-1.5 w-1.5 rounded-full shadow-[0_0_9px_3px_#ffb84a]" style={{ background: ["#FFE2A0", "#D9A441", "#FFF6DA", "#B8781E"][i % 4] }} />}
             </motion.span>
           ))}
         </motion.div>

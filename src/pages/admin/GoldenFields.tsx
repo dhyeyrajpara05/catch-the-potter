@@ -55,13 +55,13 @@ export function GoldenFields({ value, onChange, challengeId }: { value: Challeng
   const editSet = (i: number, patch: Partial<RewardSet>) => set({ sets: g.sets.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
 
   return (
-    <div className="sm:col-span-6 rounded-xl border-2 border-brass/60 bg-brass-100/40 px-4 py-3">
+    <div className="sm:col-span-6 rounded-[3px] border border-brass/60 bg-brass-100 px-4 py-3">
       <label className="flex items-center gap-2 text-[14px] font-semibold">
         <input type="checkbox" checked={g.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
         <Star size={16} className="text-brass-600" />Golden ticket
       </label>
       <p className="mt-1 text-[13px] text-deep/80">
-        Solving this also hands the team ONE reward set (for example a clue or a voucher), with a gold reveal instead of the usual treasure chest.
+        Solving this also hands the team ONE reward set (for example a clue or a voucher), with a gold reveal instead of the usual celebration.
         No two teams get the same set: a team gets the set you fix for it below, or else a random unused one when it first solves.
         Each team can only ever download its own set.
       </p>
@@ -76,7 +76,7 @@ export function GoldenFields({ value, onChange, challengeId }: { value: Challeng
             {g.sets.length === 0 && <p className="mb-2 text-[13px] text-deep/80">No sets yet. Upload the reward files below; files are grouped by the number in their name (Team01…, Set 2…).</p>}
             <ul className="space-y-2">
               {g.sets.map((s, i) => (
-                <li key={s.id || `new-${i}`} className="rounded-lg bg-white px-3 py-2.5 ring-1 ring-brass/40">
+                <li key={s.id || `new-${i}`} className="rounded-[3px] bg-white px-3 py-2.5 ring-1 ring-brass/40">
                   <div className="flex flex-wrap items-center gap-2">
                     <input className="field w-40 py-1.5" value={s.label} aria-label={`Set ${i + 1} label`} onChange={(e) => editSet(i, { label: e.target.value })} />
                     <span className="text-[13.5px] text-deep/80">{s.files.length} file{s.files.length === 1 ? "" : "s"}</span>
@@ -85,7 +85,7 @@ export function GoldenFields({ value, onChange, challengeId }: { value: Challeng
                   {s.files.length > 0 && (
                     <ul className="mt-2 flex flex-wrap gap-1.5">
                       {s.files.map((f, k) => (
-                        <li key={f.url} className="chip gap-1.5 bg-foam text-[13.5px] text-deep/80">
+                        <li key={f.url} className="chip gap-1.5 bg-aqua-200 text-[13.5px] text-deep/80">
                           {f.name}
                           <button type="button" aria-label={`Remove ${f.name}`} className="text-deep/80 hover:text-coral" onClick={() => editSet(i, { files: s.files.filter((_, j) => j !== k) })}>×</button>
                         </li>
@@ -125,7 +125,7 @@ function Assignments({ challengeId }: { challengeId: string }) {
         Leave a team on "Random when they solve" for a fair draw, or fix its set now (e.g. from random_assignment.py). Changes save straight away.
         {" "}{free} of {golden.sets.length} saved sets still free.{golden.sets.length < db.teams.length && <b className="text-coral"> Fewer sets than teams: late solvers will get no set until you assign one.</b>}
       </p>
-      <div className="overflow-x-auto rounded-lg bg-white ring-1 ring-brass/40">
+      <div className="overflow-x-auto rounded-[3px] bg-white ring-1 ring-brass/40">
         <table className="w-full text-left text-[13.5px]">
           <thead className="text-[13px] text-deep/80"><tr><th className="px-3 py-2">Team</th><th className="px-3 py-2">Solved</th><th className="px-3 py-2">Set</th></tr></thead>
           <tbody>

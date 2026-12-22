@@ -26,7 +26,7 @@ export function RewardFiles({ set }: { set: RewardSet }) {
       {set.files.map((f) => (
         <li key={f.url}>
           <button type="button" onClick={() => run(be.downloadFile(f))}
-            className="inline-flex items-center gap-2 rounded-full border-2 border-deep bg-white px-4 py-2 text-[14px] font-semibold text-deep shadow-[3px_3px_0_#0B2A3C] transition-transform hover:-translate-y-0.5">
+            className="inline-flex items-center gap-2 rounded-full border border-[#6E5528] bg-white px-4 py-2 text-[14px] font-semibold text-deep shadow-[3px_3px_0_#0B2A3C] transition-transform hover:-translate-y-0.5">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
             {f.name}
           </button>
@@ -39,7 +39,7 @@ export function RewardFiles({ set }: { set: RewardSet }) {
 /** Gold panel inside a solved golden-ticket challenge: the team's reward, downloadable any time. */
 export function GoldenPanel({ set }: { set: RewardSet | null }) {
   return (
-    <div className="mt-6 rounded-2xl p-[2px]" style={{ background: GOLD }}>
+    <div className="mt-6 rounded-[3px] p-[2px]" style={{ background: GOLD }}>
       <div className="rounded-[14px] bg-brass-100 px-5 py-4">
         <p className="flex items-center gap-2 font-display text-[15px] font-bold text-brass-600"><Star size={16} />Your golden ticket</p>
         {set ? (

@@ -68,13 +68,13 @@ var BUILTIN_SOUNDS = [
   { ref: "builtin:abhi-maza", name: "Abhi maza aayega", file: "sounds/abhi-maza.mp3" },
   { ref: "builtin:game-over", name: "Game over", file: "sounds/game-over.mp3" },
   { ref: "builtin:deal", name: "Galleons (generated)" },
-  { ref: "builtin:snap", name: "Exploding cards (generated)" }
+  { ref: "builtin:snap", name: "Breaking charm (generated)" }
 ];
 var CUE_LABELS = {
-  wrong: { title: "Wrong flag", when: "Any wrong guess (when more than one attempt is left, or attempts are unlimited)", defaultText: "SNAP!" },
-  lastAttempt: { title: "Last attempt left", when: "A wrong guess that leaves the team exactly one attempt", defaultText: "ONE LAST TRY" },
-  outOfAttempts: { title: "Out of attempts", when: "The wrong guess that uses the team's final attempt", defaultText: "WAND SNAPPED" },
-  correct: { title: "Correct flag", when: "The team captures the flag", defaultText: "MISCHIEF MANAGED!" }
+  wrong: { title: "Wrong flag", when: "Any wrong guess (when more than one attempt is left, or attempts are unlimited)", defaultText: "The charm breaks" },
+  lastAttempt: { title: "Last attempt left", when: "A wrong guess that leaves the team exactly one attempt", defaultText: "One last try" },
+  outOfAttempts: { title: "Out of attempts", when: "The wrong guess that uses the team's final attempt", defaultText: "Out of attempts" },
+  correct: { title: "Correct flag", when: "The team captures the flag", defaultText: "Mischief managed" }
 };
 var CUE_KEYS = Object.keys(CUE_LABELS);
 function defaultSoundboard() {
@@ -90,13 +90,13 @@ function defaultSoundboard() {
 }
 var MAX_SOUND_BYTES = 600 * 1024;
 var EFFECTS = [
-  { id: "snap", name: "Exploding cards" },
+  { id: "snap", name: "Shattered glass" },
   { id: "fizzle", name: "Wand fizzle" },
-  { id: "toad", name: "Turned into a toad" }
+  { id: "hex", name: "Red hex" }
 ];
 var DEAL_EFFECTS = [
-  { id: "chest", name: "Treasure chest" },
-  { id: "stars", name: "Starburst" },
+  { id: "light", name: "Silver light" },
+  { id: "embers", name: "Golden embers" },
   { id: "rain", name: "Galleon rain" }
 ];
 var effectsFor = (key) => key === "correct" ? DEAL_EFFECTS : EFFECTS;

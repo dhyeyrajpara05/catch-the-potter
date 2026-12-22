@@ -26,7 +26,7 @@ function ReleasePicker({ when, setWhen, at, setAt }: { when: When; setWhen: (w: 
       <legend className="label">When should players see it?</legend>
       <div className="flex flex-wrap items-center gap-2">
         {([["now", "Post now"], ["schedule", "Schedule"], ["draft", "Save as draft"]] as const).map(([k, l]) => (
-          <label key={k} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[14px] font-medium ${when === k ? "border-deep bg-deep text-white" : "border-fin-200 bg-white"}`}>
+          <label key={k} className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-[14px] font-medium ${when === k ? "border-[#6E5528] bg-deep text-white" : "border-fin-200 bg-white"}`}>
             <input type="radio" name="when" className="sr-only" checked={when === k} onChange={() => setWhen(k)} />{l}
           </label>
         ))}
@@ -127,7 +127,7 @@ export default function Post() {
             {slots.map((s, i) => (
               <li key={i} className="panel overflow-hidden">
                 <button className="flex w-full items-center gap-4 px-5 py-4 text-left" onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}>
-                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full font-display text-[13px] font-bold ${s.title.trim() && s.flag?.trim() ? "bg-kelp text-white" : "bg-foam text-deep/80"}`}>{i + 1}</span>
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full font-display text-[13px] font-bold ${s.title.trim() && s.flag?.trim() ? "bg-kelp text-white" : "bg-aqua-200 text-deep/80"}`}>{i + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{s.title || `Challenge ${i + 1}`}</span>
                     <span className="text-[13px] text-deep/80">{THEME_INFO[s.theme].label}, {db.types.find((t) => t.id === s.typeId)?.name}, {s.points} points{!s.flag?.trim() && ", no flag yet"}</span>
@@ -159,7 +159,7 @@ export default function Post() {
         </button>
       </div>
       {mode === "wave" && filled < WAVE_SIZE && <p className="mt-2 text-[13px] text-deep/80">Fill in a title and flag for all {WAVE_SIZE} challenges to post the wave.</p>}
-      {error && <p role="alert" className="mt-3 rounded-xl bg-coral-100 px-3.5 py-2.5 text-[14px] text-coral">{error}</p>}
+      {error && <p role="alert" className="mt-3 rounded-[3px] bg-coral-100 px-3.5 py-2.5 text-[14px] text-coral">{error}</p>}
     </div>
   );
 }

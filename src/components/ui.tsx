@@ -6,8 +6,8 @@ import { CastleIcon } from "./icons";
 export function Logo({ light = false, size = 32 }: { light?: boolean; size?: number }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <CastleIcon size={size} />
-      <span className={`whitespace-nowrap font-display text-[21px] leading-none ${light ? "text-white" : "text-deep"}`}>Catch the Potter</span>
+      <span className="text-[#D9B566]"><CastleIcon size={size} /></span>
+      <span className={`whitespace-nowrap font-display text-[18px] font-bold leading-none tracking-[.05em] ${light ? "text-[#F3E6C8]" : "text-deep"}`}>Catch the Potter</span>
     </span>
   );
 }
@@ -27,15 +27,15 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-deep/70 p-4 pt-[6vh]"
+        <motion.div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/75 p-4 pt-[6vh]"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
           <motion.div role="dialog" aria-modal="true" aria-label={title}
             className={`w-full ${wide ? "max-w-3xl" : "max-w-lg"} panel p-6 sm:p-8`}
             initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 12, opacity: 0 }} transition={{ type: "spring", damping: 26, stiffness: 300 }}>
             <div className="mb-5 flex items-start justify-between gap-4">
               <h2 className="text-[28px] leading-tight">{title}</h2>
-              <button className="rounded-lg border-2 border-deep bg-coral p-1 text-white" onClick={onClose} aria-label="Close">
-                <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="4" fill="none"><path d="M6 6l12 12M18 6 6 18" /></svg>
+              <button className="rounded-[3px] border border-[#6E5528] p-1 text-deep hover:bg-aqua-200" onClick={onClose} aria-label="Close">
+                <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none"><path d="M6 6l12 12M18 6 6 18" /></svg>
               </button>
             </div>
             {children}
@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <AnimatePresence>
           {items.map((t) => (
             <motion.div key={t.id} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 40, opacity: 0 }}
-              className={`max-w-sm rounded-xl border-[3px] border-deep px-4 py-2.5 text-[16px] font-extrabold ${t.tone === "ok" ? "bg-kelp text-white" : t.tone === "bad" ? "bg-coral text-white" : "bg-white text-deep"}`}>
+              className={`max-w-sm rounded-[3px] border border-[#6E5528] px-4 py-2.5 text-[16px] font-bold ${t.tone === "ok" ? "bg-kelp text-white" : t.tone === "bad" ? "bg-coral text-white" : "bg-[#1a1712] text-[#F3E6C8]"}`}>
               {t.text}
             </motion.div>
           ))}
@@ -87,7 +87,7 @@ export function useRun() {
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border-[3px] border-dashed border-deep/40 bg-white/80 px-6 py-10 text-center">
+    <div className="rounded-[3px] panel px-6 py-10 text-center">
       <p className="font-display text-base font-semibold">{title}</p>
       {children && <div className="mx-auto mt-2 max-w-md text-[14px] text-fin">{children}</div>}
     </div>

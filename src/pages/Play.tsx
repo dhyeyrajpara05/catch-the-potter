@@ -77,7 +77,7 @@ function ChallengeModal({ c, now, onClose }: { c: Challenge | null; now: Date; o
   const [won, setWon] = useState(0);
   const [wonPoints, setWonPoints] = useState(0);
   const [dealText, setDealText] = useState("");
-  const [dealEffect, setDealEffect] = useState("chest");
+  const [dealEffect, setDealEffect] = useState("embers");
   const [golden, setGolden] = useState<{ n: number; message: string; set: RewardSet | null }>({ n: 0, message: "", set: null });
   // Load this challenge's meme sounds as soon as it opens, so they play without delay.
   useEffect(() => {
@@ -177,10 +177,10 @@ function ChallengeModal({ c, now, onClose }: { c: Challenge | null; now: Date; o
           <div className={`-mx-6 -mt-2 mb-5 flex items-center gap-4 px-6 py-4 sm:-mx-8 sm:px-8 ${c.golden?.enabled ? "golden-shine relative overflow-hidden" : ""}`}
             style={{ background: c.golden?.enabled ? "linear-gradient(120deg, #FFF8DC 0%, #F6DE8E 50%, #E2B13C 100%)" : theme.tint }}>
             {c.golden?.enabled
-              ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border-[3px] border-deep bg-brass text-deep shadow-[3px_3px_0_#1a1430]"><Star size={26} /></span>
+              ? <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#6E5528] bg-brass text-deep shadow-[3px_3px_0_#2b1d10]"><Star size={26} /></span>
               : <ThemeArt theme={c.theme} size={48} />}
             <div className="text-[13.5px]">
-              <p className="font-semibold" style={{ color: c.golden?.enabled ? "#1a1430" : theme.ink }}>{c.golden?.enabled ? "Golden ticket challenge" : theme.label}</p>
+              <p className="font-semibold" style={{ color: c.golden?.enabled ? "#2b1d10" : theme.ink }}>{c.golden?.enabled ? "Golden ticket challenge" : theme.label}</p>
               <p className="text-deep/80">{theme.fact}</p>
             </div>
           </div>
@@ -199,7 +199,7 @@ function ChallengeModal({ c, now, onClose }: { c: Challenge | null; now: Date; o
           {c.python?.enabled && <PythonWorkspace key={c.id} c={c} />}
           {c.golden?.enabled && solve && <GoldenPanel set={c.golden.sets[0] ?? null} />}
           {c.golden?.enabled && !solve && (
-            <p className="mt-5 flex items-center gap-2 rounded-2xl border border-brass/50 bg-brass-100/70 px-4 py-3 text-[14px] text-deep/85">
+            <p className="mt-5 flex items-center gap-2 rounded-[3px] border border-brass/50 bg-brass-100 px-4 py-3 text-[14px] text-deep/85">
               <Star size={16} className="shrink-0 text-brass-600" /><span><b>Golden ticket.</b> Solving this also unlocks a reward for your team, not just points.</span>
             </p>
           )}
@@ -213,18 +213,18 @@ function ChallengeModal({ c, now, onClose }: { c: Challenge | null; now: Date; o
                 {c.hints.map((h, i) => (
                   <li key={i}>
                     {opened.has(i) ? (
-                      <motion.div initial={{ rotateX: 90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} className="rounded-xl bg-aqua-200 px-4 py-3 text-[14.5px]">
+                      <motion.div initial={{ rotateX: 90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} className="rounded-[3px] bg-aqua-200 px-4 py-3 text-[14.5px]">
                         <b>Hint {i + 1}:</b> {h.text}
                         <span className="mt-1 block text-[13.5px] text-deep/80">Opened by {opener(i)}{h.cost ? `, cost ${h.cost} points` : ""}</span>
                       </motion.div>
                     ) : confirmHint === i ? (
-                      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-coral/40 bg-coral-100/50 px-4 py-3 text-[14px]">
+                      <div className="flex flex-wrap items-center gap-3 rounded-[3px] border border-coral/40 bg-coral-100 px-4 py-3 text-[14px]">
                         <span className="flex-1">{h.cost ? <>Take <b>{h.cost} Galleons</b> out of your vault to open hint {i + 1}? Everyone on your team will see it.</> : <>Open hint {i + 1}? It's free.</>}</span>
                         <button className="btn btn-sm btn-kelp" onClick={() => openHint(i)}>Open hint</button>
                         <button className="btn btn-sm btn-line" onClick={() => setConfirmHint(null)}>Keep it closed</button>
                       </div>
                     ) : (
-                      <button className="flex w-full items-center justify-between gap-3 rounded-xl border border-dashed border-fin-200 px-4 py-3 text-left text-[14px] hover:border-deep/40 disabled:opacity-50"
+                      <button className="flex w-full items-center justify-between gap-3 rounded-[3px] border border-dashed border-fin-200 px-4 py-3 text-left text-[14px] hover:border-[#6E5528] disabled:opacity-50"
                         disabled={!!solve || clockState.status !== "live"} onClick={() => setConfirmHint(i)}>
                         <span className="font-semibold">Hint {i + 1} (locked)</span>
                         <span className={`chip ${h.cost ? "bg-coral-100 text-coral" : "bg-kelp-100 text-kelp-600"}`}>{h.cost ? `Costs ${h.cost}` : "Free"}</span>
@@ -238,13 +238,13 @@ function ChallengeModal({ c, now, onClose }: { c: Challenge | null; now: Date; o
           <div className="relative mt-7 border-t border-fin-200/70 pt-6">
             {celebrate > 0 && <Coins key={celebrate} />}
             {solve ? (
-              <motion.p initial={{ scale: .95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-2xl bg-kelp-100 px-4 py-3 text-[15px] text-kelp-600">
+              <motion.p initial={{ scale: .95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-[3px] bg-kelp-100 px-4 py-3 text-[15px] text-kelp-600">
                 <b>Solved.</b> {solver?.id === user.id ? "You" : solver?.displayName ?? "Your team"} solved this {ago(solve.at)} for {c.points} points.
               </motion.p>
             ) : clockState.status !== "live" ? (
-              <p className="rounded-2xl border border-brass/40 bg-brass-100/60 px-4 py-3 text-[15px] text-deep/80">{clockState.status === "ended" ? <><b>Time's up.</b> Flags can no longer be submitted.</> : <><b>The flag box opens when the event clock starts.</b> The organisers start it at kickoff; this page updates by itself.</>}</p>
+              <p className="rounded-[3px] border border-brass/40 bg-brass-100 px-4 py-3 text-[15px] text-deep/80">{clockState.status === "ended" ? <><b>Time's up.</b> Flags can no longer be submitted.</> : <><b>The flag box opens when the event clock starts.</b> The organisers start it at kickoff; this page updates by itself.</>}</p>
             ) : left <= 0 ? (
-              <p className="rounded-2xl bg-coral-100/60 px-4 py-3 text-[15px] text-deep/80"><b>Out of attempts.</b> Your team used all {c.maxAttempts} on this one. An organiser can add more if they choose.</p>
+              <p className="rounded-[3px] bg-coral-100 px-4 py-3 text-[15px] text-deep/80"><b>Out of attempts.</b> Your team used all {c.maxAttempts} on this one. An organiser can add more if they choose.</p>
             ) : (
               <form onSubmit={submit} className="space-y-3">
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -300,12 +300,12 @@ function Card({ c, solved, solvedBy, onOpen, fresh }: { c: Challenge; solved: bo
   const th = THEME_INFO[c.theme];
   return (
     <button onClick={onOpen}
-      className={`group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border-[3px] border-deep/90 text-left shadow-[0_5px_0_rgb(var(--deep)/.25)] transition-transform duration-150 hover:-translate-y-1`}
-      style={{ background: solved ? "#E1F4D6" : "#fff" }}>
+      className={`group relative flex h-full w-full flex-col overflow-hidden panel text-left transition-[transform,filter] duration-200 hover:-translate-y-1 hover:brightness-110`}
+      style={solved ? { filter: "saturate(.7) brightness(.86)" } : undefined}>
       <span className="relative flex items-start justify-between gap-2 px-5 pb-3 pt-5" style={{ background: solved ? "transparent" : th.tint }}>
         <span>
           {c.golden?.enabled
-            ? <span className="inline-flex items-center gap-1 rounded-full bg-brass px-2 py-0.5 text-[13px] font-bold text-deep shadow-[2px_2px_0_#1a1430]"><Star size={11} />Golden ticket</span>
+            ? <span className="inline-flex items-center gap-1 rounded-full bg-brass px-2 py-0.5 text-[13px] font-bold text-deep shadow-[2px_2px_0_#2b1d10]"><Star size={11} />Golden ticket</span>
             : <span className="block text-[13.5px] font-semibold" style={{ color: th.ink }}>{th.label}</span>}
           <span className="mt-1.5 block font-display text-[22px] leading-tight text-deep">{c.title}</span>
         </span>
@@ -319,12 +319,12 @@ function Card({ c, solved, solvedBy, onOpen, fresh }: { c: Challenge; solved: bo
         </span>
         {!solved && (c.hints.length > 0 || c.maxAttempts > 0) && (
           <span className="mt-2 flex flex-wrap gap-1.5 text-[13px]">
-            {c.hints.length > 0 && <span className="chip bg-aqua-200/70 text-deep/80">{opened}/{c.hints.length} hints open</span>}
-            {c.maxAttempts > 0 && <span className={`chip ${left <= 0 ? "bg-coral text-white" : left <= 2 ? "bg-coral-100 text-coral" : "bg-foam text-deep/80"}`}>{left <= 0 ? "No attempts left" : `${left} attempt${left === 1 ? "" : "s"} left`}</span>}
+            {c.hints.length > 0 && <span className="chip bg-aqua-200 text-deep/80">{opened}/{c.hints.length} hints open</span>}
+            {c.maxAttempts > 0 && <span className={`chip ${left <= 0 ? "bg-coral text-white" : left <= 2 ? "bg-coral-100 text-coral" : "bg-aqua-200 text-deep/80"}`}>{left <= 0 ? "No attempts left" : `${left} attempt${left === 1 ? "" : "s"} left`}</span>}
           </span>
         )}
       </span>
-      {fresh && !solved && <span className="absolute bottom-3 right-3 rounded-lg bg-coral px-2 py-0.5 text-[13px] font-extrabold text-white">New</span>}
+      {fresh && !solved && <span className="absolute bottom-3 right-3 rounded-[3px] bg-coral px-2 py-0.5 text-[13px] font-bold text-white">New</span>}
     </button>
   );
 }
@@ -349,12 +349,12 @@ function GoldenCard({ c, solved, solvedBy, onOpen, fresh }: { c: Challenge; solv
           <span className="inline-flex items-center gap-1 rounded-full bg-deep px-2.5 py-0.5 text-[13px] font-bold text-brass shadow-[2px_2px_0_#B88A1F]"><Star size={11} />Golden ticket</span>
           <span className="mt-1.5 block font-display text-[19px] font-black leading-snug text-deep">{c.title}</span>
         </span>
-        <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border-[3px] border-deep bg-brass text-deep shadow-[3px_3px_0_#1a1430] transition-transform duration-300 group-hover:rotate-[-10deg] group-hover:scale-110">
+        <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full border border-[#6E5528] bg-brass text-deep shadow-[3px_3px_0_#2b1d10] transition-transform duration-300 group-hover:rotate-[-10deg] group-hover:scale-110">
           <Star size={30} />
         </span>
       </span>
       <span className="flex flex-1 flex-col px-5 pb-4 pt-3">
-        <span className="flex items-center justify-between gap-2"><TypeChip type={type} /><span className="gold-foil font-display text-[24px] font-black drop-shadow-[1px_1px_0_#1a1430]">{c.points}</span></span>
+        <span className="flex items-center justify-between gap-2"><TypeChip type={type} /><span className="gold-foil font-display text-[24px] font-black drop-shadow-[1px_1px_0_#2b1d10]">{c.points}</span></span>
         <span className="mt-auto pt-4 text-[13px] text-deep/80">
           {solved ? <span className="inline-flex items-center gap-1.5 font-semibold text-brass-600"><Star size={14} />Golden ticket claimed by your team</span>
             : <>Solve it to win your team's golden ticket. {solvedBy} team{solvedBy === 1 ? "" : "s"} solved.</>}
@@ -366,7 +366,7 @@ function GoldenCard({ c, solved, solvedBy, onOpen, fresh }: { c: Challenge; solv
           </span>
         )}
       </span>
-      {fresh && !solved && <span className="absolute bottom-3 right-3 rounded-lg bg-coral px-2 py-0.5 text-[13px] font-extrabold text-white">New</span>}
+      {fresh && !solved && <span className="absolute bottom-3 right-3 rounded-[3px] bg-coral px-2 py-0.5 text-[13px] font-bold text-white">New</span>}
     </button>
   );
 }
@@ -413,20 +413,20 @@ export default function Play() {
       <AgentNotice />
       <SiteHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8">
-        <section className="panel overflow-hidden !bg-house text-white">
+        <section className="night overflow-hidden ![background:linear-gradient(110deg,rgb(var(--house-dark)/.95),rgb(var(--foam)/.92)_70%)]">
           <div className="grid gap-6 px-5 py-5 sm:px-7 lg:grid-cols-[1fr_auto] lg:items-center">
             <div className="flex items-start gap-4">
               <Badge house={castle.house} level={castleLevel(warOf(db).config, castle)} size={78} />
               <div className="min-w-0">
-                <h1 className="inked truncate text-[34px] leading-tight">{team?.name ?? "No team"}</h1>
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-[15px] font-extrabold">
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-deep/80 px-3 py-1"><Coin size={24} /><CountUp value={Math.max(0, row?.vault ?? 0)} className="font-display text-[21px]" />to spend</span>
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-deep/80 px-3 py-1"><CastleIcon size={24} /><CountUp value={row?.castle ?? 0} className="font-display text-[21px]" />castle</span>
-                  <span className="rounded-xl bg-deep/80 px-3 py-1">{row ? <>Score <b className="font-display text-[21px]">{row.score}</b>, rank {row.rank} of {board.length}</> : "Not ranked yet"}</span>
+                <h1 className="inked text-[23px] sm:text-[30px] leading-tight">{team?.name ?? "No team"}</h1>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[15px] font-bold">
+                  <span className="inline-flex items-center gap-1.5 rounded-[3px] bg-black/45 px-3 py-1"><Coin size={24} /><CountUp value={Math.max(0, row?.vault ?? 0)} className="font-display text-[21px]" />to spend</span>
+                  <span className="inline-flex items-center gap-1.5 rounded-[3px] bg-black/45 px-3 py-1"><CastleIcon size={24} /><CountUp value={row?.castle ?? 0} className="font-display text-[21px]" />castle</span>
+                  <span className="rounded-[3px] bg-black/45 px-3 py-1">{row ? <>Score <b className="font-display text-[21px]">{row.score}</b>, rank {row.rank} of {board.length}</> : "Not ranked yet"}</span>
                 </div>
                 <ul className="mt-3 flex flex-wrap gap-2" aria-label="Flag points by team member">
                   {row?.members.map((m) => (
-                    <li key={m.userId} className={`rounded-lg px-2.5 py-0.5 text-[14px] font-bold ${m.userId === user.id ? "bg-brass text-[#4A2D00]" : "bg-white/90 text-deep"}`}>{m.name.split(" ")[0]}{m.userId === user.id && " (you)"} <b className="tabular">{m.points}</b></li>
+                    <li key={m.userId} className={`rounded-[3px] px-2.5 py-0.5 text-[14px] font-bold ${m.userId === user.id ? "bg-brass text-[#2b1d10]" : "bg-white/10"}`}>{m.name.split(" ")[0]}{m.userId === user.id && " (you)"} <b className="tabular">{m.points}</b></li>
                   ))}
                 </ul>
               </div>
@@ -436,7 +436,7 @@ export default function Play() {
         </section>
 
         {db.notifications[0] && (
-          <a href="#/notifications" className={`mt-6 block rounded-2xl border px-5 py-3.5 text-[14.5px] ${db.notifications[0].level === "important" ? "border-coral/40 bg-coral-100/60" : "border-brass/40 bg-brass-100/60"}`}>
+          <a href="#/notifications" className={`mt-6 block rounded-[3px] border px-5 py-3.5 text-[14.5px] ${db.notifications[0].level === "important" ? "border-coral/40 bg-coral-100" : "border-brass/40 bg-brass-100"}`}>
             <b className="tabular">{clock(db.notifications[0].at)}</b> <b>{db.notifications[0].title}</b> {db.notifications[0].body}
             <span className="ml-2 font-semibold text-kelp-600">All notifications</span>
           </a>
@@ -444,10 +444,10 @@ export default function Play() {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by challenge type">
-            <button className={`chip px-3.5 py-1.5 text-[13px] ${typeFilter === "all" ? "bg-deep text-white" : "bg-white text-deep ring-1 ring-fin-200"}`} onClick={() => setTypeFilter("all")}>All types</button>
+            <button className={`chip px-3.5 py-1.5 text-[13px] ${typeFilter === "all" ? "bg-[#D9B566] text-[#241604]" : "hud"}`} onClick={() => setTypeFilter("all")}>All types</button>
             {db.types.map((t) => (
-              <button key={t.id} className={`chip px-3.5 py-1.5 text-[13px] ${typeFilter === t.id ? "text-white" : "bg-white ring-1 ring-fin-200"}`}
-                style={typeFilter === t.id ? { background: t.colour } : { color: t.colour }} onClick={() => setTypeFilter(t.id)}>{t.name}</button>
+              <button key={t.id} className={`chip px-3.5 py-1.5 text-[13px] ${typeFilter === t.id ? "text-white" : "hud"}`}
+                style={typeFilter === t.id ? { background: t.colour } : undefined} onClick={() => setTypeFilter(t.id)}>{t.name}</button>
             ))}
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by solve status">
@@ -457,7 +457,7 @@ export default function Play() {
               ["solved", `Solved (${solvedCount})`],
             ] as const).map(([key, label]) => (
               <button key={key} aria-pressed={statusFilter === key}
-                className={`chip px-3.5 py-1.5 text-[13px] ${statusFilter === key ? (key === "solved" ? "bg-kelp text-white" : "bg-deep text-white") : "bg-white text-deep ring-1 ring-fin-200"}`}
+                className={`chip px-3.5 py-1.5 text-[13px] ${statusFilter === key ? (key === "solved" ? "bg-[#D9B566] text-[#241604]" : "bg-[#D9B566] text-[#241604]") : "hud"}`}
                 onClick={() => setStatusFilter(key)}>{label}</button>
             ))}
           </div>

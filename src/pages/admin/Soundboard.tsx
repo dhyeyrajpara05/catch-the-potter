@@ -53,7 +53,7 @@ export function CueEditor({ k, value, onChange, allowDefault, onPreview, idPrefi
       </div>
       <div>
         <label className="label" htmlFor={id("t")}>Pop-up text</label>
-        <input id={id("t")} className="field" maxLength={40} disabled={usingDefault} placeholder={k === "correct" ? "MISCHIEF MANAGED!" : DEFAULT_TEXT[k]}
+        <input id={id("t")} className="field" maxLength={40} disabled={usingDefault} placeholder={k === "correct" ? "Mischief managed" : DEFAULT_TEXT[k]}
           value={usingDefault ? "" : cue.text} onChange={(e) => set({ text: e.target.value })} />
       </div>
       <div>

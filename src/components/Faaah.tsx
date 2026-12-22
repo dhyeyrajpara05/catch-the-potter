@@ -36,43 +36,42 @@ export function pickEffect(want?: string): string {
 }
 
 type Mood = "wrong" | "lastAttempt" | "outOfAttempts";
-export const DEFAULT_TEXT: Record<Mood, string> = { wrong: "SNAP!", lastAttempt: "ONE LAST TRY", outOfAttempts: "WAND SNAPPED" };
+export const DEFAULT_TEXT: Record<Mood, string> = { wrong: "Wrong", lastAttempt: "One last try", outOfAttempts: "Out of attempts" };
 const QUIPS: Record<Mood, string[]> = {
   wrong: ["Not that flag. Check your notes.", "The portrait shakes its head.", "Swish and flick. Then try again.", "Close? The flag box won't say."],
   lastAttempt: ["One attempt left. Talk to your team first."],
   outOfAttempts: ["No attempts left on this one. On to the next class."],
 };
 
-/** A hand of cards that blows itself apart. */
-function FxSnap({ reduce }: { reduce: boolean }) {
+const Cracks = "M200 150 120 60 60 40M120 60 130 0M200 150 90 190 0 180M90 190 60 300M200 150 230 260 200 300M230 260 330 300M200 150 310 130 400 160M310 130 350 40 400 20M200 150 240 70 220 0M240 70 300 60M150 170 160 240M280 140 300 210 390 230";
+/** The glass in front of you cracks from the point of impact. */
+function FxShatter({ reduce }: { reduce: boolean }) {
   return (
-    <div className="relative h-44 w-72" aria-hidden="true">
-      {[0, 1, 2, 3, 4, 5, 6].map((i) => { const a = (i - 3) * 17; return (
-        <motion.span key={i} className="absolute left-1/2 top-6 -ml-10 grid h-32 w-20 place-items-center rounded-lg border-4 border-deep bg-white font-display text-[34px]" style={{ color: i % 2 ? "#D23A2E" : "rgb(var(--deep))", transformOrigin: "50% 130%" }}
-          initial={{ rotate: 0, scale: 0.6 }} animate={reduce ? { rotate: a, scale: 1 } : { rotate: [0, a, a * 1.1, a * 6], x: [0, 0, 0, (i - 3) * 130], y: [0, 0, 0, -160 + Math.abs(i - 3) * 60], scale: [0.6, 1, 1.05, 0.7], opacity: [1, 1, 1, 0] }} transition={{ duration: 1.3, times: [0, 0.2, 0.36, 1] }}>{["♠", "★", "♣", "?", "♦", "★", "♥"][i]}</motion.span>); })}
-      {!reduce && Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 6.28; return <motion.span key={i} className="absolute left-1/2 top-1/2 h-4 w-4 rounded-sm" style={{ background: i % 2 ? "#FFC83D" : "#FF7A2E" }} initial={{ opacity: 0, scale: 0 }} animate={{ opacity: [0, 1, 0], scale: [0, 1.6, 0.4], x: Math.cos(a) * 240, y: Math.sin(a) * 150, rotate: 260 }} transition={{ duration: 0.8, delay: 0.45 }} />; })}
-    </div>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="pointer-events-none fixed inset-0 h-full w-full" aria-hidden="true">
+      {[["#9cc4ff", 2.4, 0.12], ["#eaf4ff", 1.1, 0.7]].map(([c, w, o]) => <motion.path key={String(c)} d={Cracks} fill="none" stroke={String(c)} strokeWidth={Number(w)} strokeOpacity={Number(o)} vectorEffect={w === 1.1 ? "non-scaling-stroke" : undefined} {...({ initial: { pathLength: reduce ? 1 : 0 }, animate: { pathLength: 1 } } as object)} transition={{ duration: 0.22, ease: "easeOut" }} />)}
+    </svg>
   );
 }
-/** A wand that coughs grey smoke instead of a spell. */
+/** The wand gutters out in a curl of smoke. */
 function FxFizzle({ reduce }: { reduce: boolean }) {
   return (
-    <div className="relative h-44 w-72" aria-hidden="true">
-      <motion.svg viewBox="0 0 200 120" className="absolute inset-0 h-full w-full" animate={reduce ? {} : { rotate: [0, -8, 6, -4, 0] }} transition={{ duration: 0.5 }}><path d="M20 105 120 45" stroke="#1a1430" strokeWidth="17" strokeLinecap="round" /><path d="M20 105 120 45" stroke="#A5662F" strokeWidth="9" strokeLinecap="round" /><path d="M20 105 45 90" stroke="#5B3214" strokeWidth="11" strokeLinecap="round" /></motion.svg>
-      {[0, 1, 2, 3, 4].map((i) => <motion.span key={i} className="absolute left-[58%] top-[34%] rounded-full bg-fin-300" style={{ width: 26 + i * 9, height: 26 + i * 9 }} initial={{ opacity: 0, scale: 0.2 }} animate={{ opacity: [0, 0.95, 0], scale: [0.2, 1, 1.5], x: 18 + i * 16, y: -30 - i * 26 }} transition={{ duration: 1.5, delay: i * 0.13 }} />)}
+    <div className="relative h-40 w-80" aria-hidden="true">
+      <div className="absolute left-0 top-[92%] h-[5px] w-48 origin-right -rotate-[24deg] rounded-full" style={{ background: "linear-gradient(90deg,#1b0f07,#6b4322 30%,#3a2110)", boxShadow: "0 0 12px #000" }} />
+      {!reduce && Array.from({ length: 11 }, (_, i) => <motion.span key={i} className="absolute left-[58%] top-[44%] h-24 w-24 rounded-full" style={{ background: "radial-gradient(circle, rgb(178 184 200 / .42), transparent 68%)" }} initial={{ opacity: 0, scale: 0.1 }} animate={{ opacity: [0, 0.9, 0], scale: 1.4 + i * 0.12, x: Math.sin(i * 1.3) * 46, y: -40 - i * 17 }} transition={{ duration: 1.9, delay: i * 0.07 }} />)}
+      <motion.span className="absolute left-[56%] top-[42%] h-3 w-3 rounded-full" style={{ background: "#ffb45a", boxShadow: "0 0 30px 12px #ff7a22" }} animate={{ opacity: [1, 0.3, 0.9, 0], scale: [1, 0.6, 0.8, 0] }} transition={{ duration: 0.8 }} />
     </div>
   );
 }
-/** The caster, briefly, as a toad. */
-function FxToad({ reduce }: { reduce: boolean }) {
+/** A red hex forks across the screen. */
+function FxHex({ reduce }: { reduce: boolean }) {
+  const paths = ["M-10 60 80 90 120 70 190 150 260 120 300 190 410 230", "M190 150 170 210 210 240 180 310", "M120 70 150 20 210 -10", "M260 120 330 90 410 60"];
   return (
-    <motion.svg viewBox="0 0 200 150" className="h-44 w-72" aria-hidden="true" initial={{ scale: 0, rotate: -40 }} animate={reduce ? { scale: 1, rotate: 0 } : { scale: [0, 1.15, 1], rotate: 0, y: [0, 0, 0, -46, 0, -20, 0] }} transition={{ duration: 1.5 }}>
-      <g stroke="#1a1430" strokeWidth="5" strokeLinejoin="round"><path d="M38 128c-22 4-26-16-8-24M162 128c22 4 26-16 8-24" fill="#6FA83A" /><path d="M30 104c0-36 34-54 70-54s70 18 70 54-34 32-70 32-70 4-70-32z" fill="#8CC84B" /><circle cx="66" cy="46" r="20" fill="#8CC84B" /><circle cx="134" cy="46" r="20" fill="#8CC84B" /><circle cx="66" cy="45" r="11" fill="#fff" /><circle cx="134" cy="45" r="11" fill="#fff" /><path d="M56 96q44 24 88 0" fill="none" strokeLinecap="round" /></g>
-      <circle cx="69" cy="47" r="5.500" fill="#1a1430" /><circle cx="131" cy="47" r="5.500" fill="#1a1430" /><g fill="#6FA83A"><circle cx="56" cy="116" r="6" /><circle cx="146" cy="114" r="7" /><circle cx="100" cy="66" r="5" /></g>
-    </motion.svg>
+    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="pointer-events-none fixed inset-0 h-full w-full" aria-hidden="true">
+      {paths.flatMap((d, i) => [[11, "#ff1e0a", 0.25], [4, "#ff4a2a", 0.7], [1.3, "#fff", 1]].map(([w, c, o]) => <motion.path key={d + w} d={d} fill="none" stroke={String(c)} strokeWidth={Number(w)} strokeLinejoin="round" {...({ initial: { pathLength: reduce ? 1 : 0, opacity: Number(o) }, animate: { pathLength: 1, opacity: reduce ? Number(o) : [Number(o), 0.05, Number(o), Number(o) * 0.4, 0] } } as object)} transition={{ pathLength: { duration: 0.14, delay: i * 0.05 }, opacity: { duration: 1.3, delay: 0.1 } }} />))}
+    </svg>
   );
 }
-const FX: Record<string, (p: { reduce: boolean }) => JSX.Element> = { snap: FxSnap, fizzle: FxFizzle, toad: FxToad };
+const FX: Record<string, (p: { reduce: boolean }) => JSX.Element> = { snap: FxShatter, fizzle: FxFizzle, hex: FxHex };
 
 /** Full-screen pop-up for a wrong flag, shown once per trigger, for as long as its sound lasts. */
 export function MemePopup({ trigger, mood, text, effect = "snap", seconds = 2.5 }: { trigger: number; mood: Mood; text?: string; effect?: string; seconds?: number }) {
@@ -85,15 +84,15 @@ export function MemePopup({ trigger, mood, text, effect = "snap", seconds = 2.5 
     const id = setTimeout(() => setShow(false), Math.max(0, seconds * 1000 - (performance.now() - started.current) - 300));
     return () => clearTimeout(id);
   }, [show, seconds, trigger]);
-  const Fx = FX[effect] ?? FxSnap;
+  const Fx = FX[effect] ?? FxShatter;
   return createPortal(
     <AnimatePresence>
       {show && (
-        <motion.div key={trigger} className="pointer-events-none fixed inset-0 z-[80] grid place-items-center overflow-hidden bg-deep/70" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} role="alert" data-effect={effect}>
+        <motion.div key={trigger} className="pointer-events-none fixed inset-0 z-[80] grid place-items-center overflow-hidden bg-black/75" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} role="alert" data-effect={effect}>
           <div className="flex flex-col items-center px-4 text-center">
             <Fx reduce={reduce} />
-            <motion.p className="inked font-display text-[clamp(52px,11vw,120px)] leading-none" initial={{ scale: 0.3, rotate: -9 }} animate={{ scale: 1, rotate: -4 }} transition={{ type: "spring", stiffness: 420, damping: 11, delay: 0.3 }}>{text?.trim() || (mood === "wrong" ? { snap: "SNAP!", fizzle: "FIZZLE!", toad: "CROAK!" }[effect] : undefined) || DEFAULT_TEXT[mood]}</motion.p>
-            <p className="mt-5 rounded-xl bg-white px-4 py-2 text-[17px] font-bold text-deep">{QUIPS[mood][trigger % QUIPS[mood].length]}</p>
+            <motion.p className="relative font-display text-[clamp(38px,7.5vw,92px)] font-bold leading-none text-[#FFE0D2] [text-shadow:0_0_18px_#ff3a12,0_0_70px_#c01500,0_3px_4px_#000]" initial={{ opacity: 0, scale: 1.25, filter: "blur(12px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 0.45, delay: 0.12 }}>{text?.trim() || (mood === "wrong" ? { snap: "The charm breaks", fizzle: "Nothing happens", hex: "It backfires" }[effect] : undefined) || DEFAULT_TEXT[mood]}</motion.p>
+            <p className="relative mt-5 text-[20px] italic text-[#E7D9BA]">{QUIPS[mood][trigger % QUIPS[mood].length]}</p>
           </div>
         </motion.div>
       )}

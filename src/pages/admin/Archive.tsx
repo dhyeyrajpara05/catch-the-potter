@@ -35,7 +35,7 @@ export default function Archive() {
         <Empty title="Nothing archived">Archive a challenge from the library to take it out of play without deleting it.</Empty>
       ) : (
         <>
-          <div className="sticky top-16 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-fin-200 bg-white/95 px-4 py-3 text-[14px] shadow-sm backdrop-blur">
+          <div className="sticky top-16 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-[3px] border border-fin-200 bg-white/95 px-4 py-3 text-[14px] shadow-sm backdrop-blur">
             <label className="mr-2 flex cursor-pointer items-center gap-2">
               <input type="checkbox" className="h-4 w-4 accent-[#1F7A5C]" checked={all} onChange={(e) => setPicked(e.target.checked ? list.map((c) => c.id) : [])} />
               {sel.length ? <b className="tabular">{sel.length} selected</b> : `Select all (${list.length})`}
@@ -50,7 +50,7 @@ export default function Archive() {
             {list.map((c) => (
               <li key={c.id} className={`panel flex flex-wrap items-center gap-4 px-4 py-3 ${sel.includes(c.id) ? "ring-2 ring-kelp" : ""}`}>
                 <input type="checkbox" className="h-5 w-5 shrink-0 cursor-pointer accent-[#1F7A5C]" aria-label={`Select ${c.title}`} checked={sel.includes(c.id)} onChange={() => toggle(c.id)} />
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl opacity-70" style={{ background: THEME_INFO[c.theme].tint }}><ThemeArt theme={c.theme} size={30} /></span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[3px] opacity-70" style={{ background: THEME_INFO[c.theme].tint }}><ThemeArt theme={c.theme} size={30} /></span>
                 <span className="min-w-[12rem] flex-1">
                   <span className="block font-semibold">{c.title}</span>
                   <span className="flex flex-wrap items-center gap-2 text-[13px] text-deep/80">

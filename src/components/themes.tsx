@@ -2,21 +2,21 @@ import type { ThemeKey } from "../data/types";
 
 /** The class each challenge belongs to: its card colour, icon and one-line description. */
 export const THEME_INFO: Record<ThemeKey, { label: string; tint: string; ink: string; fact: string }> = {
-  runes: { label: "Ancient Runes", tint: "#E9DDF7", ink: "#5E2C90", fact: "Ciphers, encodings and secret writing." },
-  divination: { label: "Divination", tint: "#D9E9FB", ink: "#1D5596", fact: "Finding the truth in public places." },
-  potions: { label: "Potions", tint: "#D9F2E0", ink: "#1B6B3C", fact: "Mixing, decoding and distilling data." },
-  defence: { label: "Defence Against the Dark Arts", tint: "#FBDDD8", ink: "#9A2A1F", fact: "Breaking things safely, then fixing them." },
-  arithmancy: { label: "Arithmancy", tint: "#FFEEC2", ink: "#7D5200", fact: "Numbers, records and things that don't add up." },
-  creatures: { label: "Care of Magical Creatures", tint: "#F3E3D2", ink: "#7A4518", fact: "Hidden things, odd files and stranger formats." },
+  runes: { label: "Ancient Runes", tint: "#CFC0C8", ink: "#4b2350", fact: "Ciphers, encodings and secret writing." },
+  divination: { label: "Divination", tint: "#BCC7CC", ink: "#1f3f5e", fact: "Finding the truth in public places." },
+  potions: { label: "Potions", tint: "#BFCBA4", ink: "#22502c", fact: "Mixing, decoding and distilling data." },
+  defence: { label: "Defence Against the Dark Arts", tint: "#DDB49B", ink: "#7a1f16", fact: "Breaking things safely, then fixing them." },
+  arithmancy: { label: "Arithmancy", tint: "#E3CB87", ink: "#6a4706", fact: "Numbers, records and things that don't add up." },
+  creatures: { label: "Care of Magical Creatures", tint: "#D3B98F", ink: "#5f3812", fact: "Hidden things, odd files and stranger formats." },
 };
-const ART: Record<ThemeKey, JSX.Element> = {
-  runes: <><path d="M14 8h36l4 12v34a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V20z" fill="#A9A3B8" /><path d="M22 20v28M22 20l9 8M22 30l9 8M42 20v28M42 34l-7-7M42 34l-7 7" fill="none" /></>,
-  divination: <><circle cx="32" cy="28" r="20" fill="#8FC6FF" /><path d="M16 50h32l4 8H12z" fill="#8A4A1E" /><path d="M20 24a13 13 0 0 1 10-9" fill="none" stroke="#fff" /><path d="m34 24 2.500 5 5.500.800-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.800z" fill="#FFE27A" strokeWidth="2.200" /></>,
-  potions: <><path d="M25 6h14v14l13 26a8 8 0 0 1-7 12H19a8 8 0 0 1-7-12l13-26z" fill="#E8F6FF" /><path d="M18.500 36h27L52 48a7 7 0 0 1-7 10H19a7 7 0 0 1-7-10z" fill="#3FB968" /><path d="M22 6h20" /><circle cx="27" cy="46" r="3.500" fill="#C8F5D6" strokeWidth="2" /><circle cx="38" cy="42" r="2.500" fill="#C8F5D6" strokeWidth="2" /></>,
-  defence: <><path d="M32 5 54 12v17c0 15-10 23-22 28C20 52 10 44 10 29V12z" fill="#E4543F" /><path d="M35 15 22 34h9l-3 15 15-20h-9z" fill="#FFE27A" /></>,
-  arithmancy: <><rect x="9" y="8" width="46" height="48" rx="6" fill="#FFC83D" /><path d="M9 24h46M24 8v48" strokeWidth="2.500" /><path d="M31 33h16M31 41h16M31 49h10M14 33h5M14 41h5M14 49h5M31 16h16" /></>,
-  creatures: <><path d="M8 40c0-14 11-22 24-22s24 8 24 22c0 9-10 16-24 16S8 49 8 40z" fill="#C98A4B" /><path d="M16 23 12 7l13 11M48 23l4-16-13 11" fill="#C98A4B" /><circle cx="23" cy="36" r="5" fill="#fff" /><circle cx="41" cy="36" r="5" fill="#fff" /><circle cx="24" cy="37" r="1.500" fill="#1a1430" /><circle cx="40" cy="37" r="1.500" fill="#1a1430" /><path d="M25 47c4 3 10 3 14 0" fill="none" /></>,
+const ART: Record<ThemeKey, string> = {
+  runes: "M16 6h32v50l-6-3-10 5-10-5-6 3zM25 16v26M25 16l9 8-9 8M40 18v24M40 26l-6 6M40 34l-6 6",
+  divination: "M32 10a18 18 0 1 0 .1 0zM18 46l-4 10h36l-4-10M22 28a11 11 0 0 1 9-10M32 24l2 5 5 1-4 3 1 6-4-3-4 3 1-6-4-3 5-1z",
+  potions: "M26 6h12M28 6v16L13 48a7 7 0 0 0 6 10h26a7 7 0 0 0 6-10L36 22V6M18 40h28M26 48h.1M36 46h.1M31 52h.1M32 32h.1",
+  defence: "M32 5 53 12v17c0 15-9 23-21 29C20 52 11 44 11 29V12zM35 16 24 34h8l-3 14 12-18h-8z",
+  arithmancy: "M32 6a26 26 0 1 0 .1 0zM32 6l22.500 39h-45zM32 58 9.500 19h45zM32 26a6 6 0 1 0 .1 0z",
+  creatures: "M14 26c0 14 8 28 18 28s18-14 18-28M14 26 9 8l14 9c5-3 13-3 18 0l14-9-5 18M24 32h.1M40 32h.1M32 40l-3-3h6zM32 40v4M26 48c3 2 9 2 12 0",
 };
 export function ThemeArt({ theme, size = 64 }: { theme: ThemeKey; size?: number }) {
-  return <svg width={size} height={size} viewBox="0 0 64 64" fill="none" stroke="#1a1430" strokeWidth="3.500" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ART[theme] ?? ART.runes}</svg>;
+  return <svg width={size} height={size} viewBox="0 0 64 64" className="text-deep" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ART[theme] ?? ART.runes} /></svg>;
 }

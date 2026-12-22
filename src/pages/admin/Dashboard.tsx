@@ -87,13 +87,13 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {alerts.length > 0 && (
-        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-coral/40 bg-coral-100/70 px-5 py-3.5 text-[14px] text-deep">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-coral/40 bg-coral-100 px-5 py-3.5 text-[14px] text-deep">
           <span><b className="text-coral">Security alert ({alerts.length}):</b> {alerts[0].message}</span>
           <Link to="notifications" className="font-semibold text-coral underline underline-offset-2">View alerts</Link>
         </div>
       )}
       <div className="grid gap-6 xl:grid-cols-[1.1fr_1fr]">
-        <section className="rounded-3xl bg-deep p-6 text-white">
+        <section className="rounded-[3px] bg-deep p-6 text-white">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <BigTimer />
             <div className="flex flex-col gap-2">
@@ -136,7 +136,7 @@ export default function Dashboard() {
             {byType.map(({ ty, n }) => (
               <li key={ty.id} className="text-[14px]">
                 <div className="mb-1 flex justify-between"><span>{ty.name}</span><span className="tabular font-semibold">{n}</span></div>
-                <div className="h-2.5 overflow-hidden rounded-full bg-foam"><motion.div className="h-full rounded-full" style={{ background: ty.colour }} initial={{ width: 0 }} animate={{ width: `${(n / maxType) * 100}%` }} /></div>
+                <div className="h-2.5 overflow-hidden rounded-full bg-aqua-200"><motion.div className="h-full rounded-full" style={{ background: ty.colour }} initial={{ width: 0 }} animate={{ width: `${(n / maxType) * 100}%` }} /></div>
               </li>
             ))}
           </ul>
@@ -150,7 +150,7 @@ export default function Dashboard() {
             <ul className="divide-y divide-fin-200/60">
               <AnimatePresence initial={false}>
                 {recent.map((x) => (
-                  <motion.li key={x.id} layout initial={{ opacity: 0, backgroundColor: "#FBF0D2" }} animate={{ opacity: 1, backgroundColor: "#ffffff" }} transition={{ duration: 1.2 }}
+                  <motion.li key={x.id} layout initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1.2 }}
                     className="grid grid-cols-[1.25rem_1fr_auto] items-center gap-3 py-2.5 text-[14px]">
                     <span className={`h-2.5 w-2.5 rounded-full ${x.correct ? "bg-kelp" : "bg-coral"}`} aria-label={x.correct ? "correct" : "wrong"} />
                     <span className="min-w-0 truncate"><b>{team(x.teamId)}</b> <span className="text-deep/80">({name(x.userId)})</span> {x.correct ? "solved" : "missed"} <b>{title(x.challengeId)}</b></span>
@@ -172,7 +172,7 @@ export default function Dashboard() {
             <ol className="space-y-2">
               {rows.slice(0, 6).map((r) => (
                 <li key={r.teamId} className="grid grid-cols-[1.75rem_1fr_auto] items-center gap-2 text-[14px]">
-                  <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-[13px] font-bold ${r.rank === 1 && r.score ? "bg-brass text-deep" : "bg-foam text-deep/80"}`}>{r.rank}</span>
+                  <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-[13px] font-bold ${r.rank === 1 && r.score ? "bg-brass text-deep" : "bg-aqua-200 text-deep/80"}`}>{r.rank}</span>
                   <span className="truncate font-medium">{r.teamName}</span>
                   <span className="tabular font-semibold">{r.score}</span>
                 </li>
@@ -188,7 +188,7 @@ export default function Dashboard() {
               <ol className="max-h-72 space-y-2 overflow-y-auto pr-1">
                 {topParticipants.map((p, i) => (
                   <li key={p.userId} className="grid grid-cols-[1.75rem_1fr_auto] items-center gap-2 text-[14px]">
-                    <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-[13px] font-bold ${i === 0 ? "bg-brass text-deep" : "bg-foam text-deep/80"}`}>{i + 1}</span>
+                    <span className={`grid h-6 w-6 place-items-center rounded-full font-display text-[13px] font-bold ${i === 0 ? "bg-brass text-deep" : "bg-aqua-200 text-deep/80"}`}>{i + 1}</span>
                     <span className="min-w-0 truncate font-medium">{p.name} <span className="font-normal text-deep/80">({p.teamName})</span></span>
                     <span className="tabular text-right font-semibold text-kelp-600">{p.solves} solved <span className="text-[13px] font-normal text-deep/80">· {p.points} pts</span></span>
                   </li>
@@ -224,7 +224,7 @@ export default function Dashboard() {
                 <tr key={c.id} className="border-b border-fin-200/50 last:border-0">
                   <td className="py-2.5 font-medium">{c.title}</td>
                   <td className="tabular">{c.points}</td>
-                  <td><span className="inline-flex items-center gap-2"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-foam"><span className="block h-full bg-kelp" style={{ width: `${db.teams.length ? (n / db.teams.length) * 100 : 0}%` }} /></span><span className="tabular">{n}/{db.teams.length}</span></span></td>
+                  <td><span className="inline-flex items-center gap-2"><span className="h-1.5 w-20 overflow-hidden rounded-full bg-aqua-200"><span className="block h-full bg-kelp" style={{ width: `${db.teams.length ? (n / db.teams.length) * 100 : 0}%` }} /></span><span className="tabular">{n}/{db.teams.length}</span></span></td>
                   <td className="tabular">{db.submissions.filter((x) => x.challengeId === c.id).length}</td>
                   <td className="text-deep/80">{first ? `${team(first.teamId)} at ${clock(first.at)}` : "Not yet"}</td>
                 </tr>
