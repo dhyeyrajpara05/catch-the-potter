@@ -8,14 +8,29 @@ import * as THREE from "three";
 export const KIND = { stone: 0, slate: 1, glass: 2, wood: 3, metal: 4, rock: 5, pine: 6, flame: 7, cloth: 8, trim: 9 } as const;
 export const time = { value: 0 }, mist = { value: new THREE.Color("#323c4e") }, storm = { value: 0 };
 
-export const NOISE = `
+/** True when the browser is drawing without a graphics card. Those machines get simpler shaders from the start. `?lite=1` or `?lite=0` overrides it. */
+export const LITE = (() => {
+  try {
+    const q = /[?&]lite=([01])/.exec(location.search); if (q) return q[1] === "1";
+    const g = document.createElement("canvas").getContext("webgl2"), e = g?.getExtension("WEBGL_debug_renderer_info");
+    const name = g ? String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : "";
+    g?.getExtension("WEBGL_lose_context")?.loseContext();
+    return /basic render|swiftshader|llvmpipe|software/i.test(name);
+  } catch { return false; }
+})();
+
+export const NOISE = `${LITE ? "\n#define LITE 1" : ""}
 float h31(vec3 p){ p=fract(p*.1031); p+=dot(p,p.zyx+31.32); return fract((p.x+p.y)*p.z); }
 float vn(vec3 p){ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
-float fbm(vec3 p){ return vn(p)*.55+vn(p*2.1+7.)*.28+vn(p*4.3+3.)*.17; }`;
+#ifdef LITE
+float fbm(vec3 p){ return vn(p)*.68+.16; }
+#else
+float fbm(vec3 p){ return vn(p)*.55+vn(p*2.1+7.)*.28+vn(p*4.3+3.)*.17; }
+#endif`;
 
 export function world(ruined = false): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+  const m = (LITE ? new THREE.MeshLambertMaterial({ vertexColors: true }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 })) as THREE.MeshStandardMaterial;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, { uT: time, uMist: mist, uStorm: storm });
     s.vertexShader = s.vertexShader
@@ -76,13 +91,13 @@ export function world(ruined = false): THREE.MeshStandardMaterial {
       .replace("void main() {", "vec3 color_gl(){\n#ifdef USE_COLOR\n return vColor.rgb;\n#else\n return vec3(1.);\n#endif\n}\nvoid main() {")
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor=gRough;")
       .replace("#include <metalnessmap_fragment>", "float metalnessFactor=gMetal;")
-      .replace("#include <normal_fragment_maps>", `
+      .replace("#include <normal_fragment_maps>", LITE ? "" : `
         { vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition); vec3 r1=cross(dy,normal), r2=cross(normal,dx); float det=dot(dx,r1); float hx=clamp(dFdx(gH),-.05,.05), hy=clamp(dFdy(gH),-.05,.05);
           vec3 g=sign(det)*(hx*r1+hy*r2); vec3 bn=abs(det)*normal-g*1.4; float bl=dot(bn,bn); if(bl>1e-14&&bl<1e14) normal=bn/sqrt(bl); }`)
       .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=gGlow;")
       .replace("#include <fog_fragment>", `#include <fog_fragment>
         { float d=fbm(vec3(vWp.xz*.045,uT*.05)); float m=smoothstep(-3.5+d*3.,-14.,vWp.y); gl_FragColor.rgb=mix(gl_FragColor.rgb,uMist*(.55+.6*d),m); }`);
-    if (ruined) s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", "").replace("float roughnessFactor=gRough;", "float roughnessFactor=gRough; if(k!=7){ diffuseColor.rgb*=.42; float e=fbm(vP*2.2+uT*.05); gGlow+=vec3(1.,.22,.03)*smoothstep(.66,.74,e)*2.2; }");
+    if (ruined) s.fragmentShader = s.fragmentShader.replace("#include <alphamap_fragment>", "if(k!=7){ diffuseColor.rgb*=.42; float e=fbm(vP*2.2+uT*.05); gGlow+=vec3(1.,.22,.03)*smoothstep(.66,.74,e)*2.2; }\n#include <alphamap_fragment>");
   };
   m.customProgramCacheKey = () => (ruined ? "ruin" : "world");
   return m;

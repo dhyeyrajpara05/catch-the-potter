@@ -11,7 +11,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
-import { mist, NOISE, storm, time } from "./material";
+import { LITE, mist, NOISE, storm, time } from "./material";
 import { bake, camp, crag, HOUSE_3D, ISLAND_R, LIVE, peaks, RUIN, soldier, TIERS } from "./models";
 
 export interface CastleView { id: string; name: string; house: HouseId; level: number; built: number; damaged: boolean; aura: 0 | 1 | 2; soldiers: number; safe: boolean; mine?: boolean }
@@ -101,13 +101,13 @@ export class Realm {
   private ro: ResizeObserver; private still: boolean; private drag: { x: number; y: number; moved: number; ids: Map<number, [number, number]>; pinch: number } | null = null;
   private dummy = new THREE.Object3D(); private tmp = new THREE.Vector3(); private col = new THREE.Color();
   private shiftX = 0; private seen = true; private io: IntersectionObserver; private dead = false;
-  private far!: THREE.Mesh;
+  private far!: THREE.Mesh; private skip = 0;
   /** Room taken by panels at the bottom of the view (pixels), so the castle sits above them. */
   inset = 0; insetX = 0;
 
   constructor(private host: HTMLElement, private opts: { interactive?: boolean; labels?: boolean; onPick?: (id: string) => void; spin?: boolean } = {}) {
     this.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    this.quality = Math.min(devicePixelRatio || 1, 1.5);
+    this.quality = LITE ? 0.6 : Math.min(devicePixelRatio || 1, 1.5);
     this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
     this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.renderer.shadowMap.enabled = true;
@@ -125,7 +125,7 @@ export class Realm {
     const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 20), this.skyMat); sky.frustumCulled = false; sky.renderOrder = -10; this.scene.add(sky);
     this.far = new THREE.Mesh(peaks(), new THREE.MeshLambertMaterial({ color: "#3b4352", fog: false })); this.far.frustumCulled = false; this.scene.add(this.far);
     (this.far.material as THREE.Material).onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 q;").replace("#include <begin_vertex>", "#include <begin_vertex>\nq=position;"); sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 q;").replace("#include <opaque_fragment>", "#include <opaque_fragment>\n gl_FragColor.rgb=mix(gl_FragColor.rgb*(1.+smoothstep(4.,24.,q.y)*1.6),vec3(.056,.074,.106),clamp(length(q.xz)/700.+smoothstep(10.,-16.,q.y),0.,1.));"); };
-    for (const [y, o] of [[-7, 0.22], [-9.5, 0.42], [-12, 0.62]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ ...MIST, uniforms: { t: time, c: mist, o: { value: o } }, transparent: true, depthWrite: false })); m.position.y = y; m.renderOrder = 3; this.mists.push(m); this.scene.add(m); }
+    for (const [y, o] of (LITE ? [[-10, 0.45]] : [[-7, 0.22], [-9.5, 0.42], [-12, 0.62]])) { const m = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ ...MIST, uniforms: { t: time, c: mist, o: { value: o } }, transparent: true, depthWrite: false })); m.position.y = y; m.renderOrder = 3; this.mists.push(m); this.scene.add(m); }
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ ...FLOOR, uniforms: { t: time, c: mist } })); floor.position.y = -15; this.mists.push(floor); this.scene.add(floor);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0008; this.sun.shadow.normalBias = 0.06;
@@ -143,10 +143,10 @@ export class Realm {
     this.chunks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.26, 0), new THREE.MeshStandardMaterial({ roughness: 1 }), 40);
     this.chunks.frustumCulled = false;
     this.scene.add(this.points, this.chunks);
-    const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+    const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: LITE ? 0 : 4 });
     this.composer = new EffectComposer(this.renderer, target);
     this.composer.addPass(new RenderPass(this.scene, this.cam));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.75, 0.9); this.composer.addPass(this.bloom);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.5, 0.75, 0.9); this.composer.addPass(this.bloom); this.bloom.enabled = !LITE;
     this.grade = new ShaderPass(GRADE); this.composer.addPass(this.grade);
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host);
     this.io = new IntersectionObserver(([e]) => { this.seen = e.isIntersecting; this.wake(); }); this.io.observe(host);
@@ -350,18 +350,23 @@ export class Realm {
   private tick = (now: number) => {
     this.raf = 0;
     if (this.dead) return;
-    const raw = (now - this.last) / 1000; this.last = now;
-    this.step(Math.min(0.05, raw));
+    const raw = (now - this.last) / 1000;
+    const busy = !!this.move || this.bolts.length > 0 || this.rings.some((r) => r.t < 1) || this.flash > 0 || this.quake > 0 || !!this.drag || [...this.isles.values()].some((i) => i.pops.length);
+    // Without a graphics card, a castle nobody is touching is redrawn twice a second, so buttons and menus stay quick.
+    if (LITE && !busy && raw < 0.5) { this.raf = requestAnimationFrame(this.tick); return; }
+    this.last = now;
+    this.step(Math.min(LITE ? 0.12 : 0.05, raw));
     // Watch the frame rate and step quality down if this device can't keep up.
-    if (raw < 0.5) { this.frames++; this.slow += raw; if (this.frames >= 90) { const avg = this.slow / this.frames; this.frames = this.slow = 0; if (avg > 0.024) this.degrade(); } }
-    const busy = !!this.move || this.bolts.length > 0 || this.rings.some((r) => r.t < 1) || this.pData.some((d) => d.life > 0) || !!this.drag;
-    if (!document.hidden && this.seen && (!this.still || busy)) this.raf = requestAnimationFrame(this.tick);
+    if (raw < 0.5 && !LITE) { this.frames++; this.slow += raw; if (this.frames >= 40) { const avg = this.slow / this.frames; this.frames = this.slow = 0; if (avg > 0.024) this.degrade(); } }
+    if (!document.hidden && this.seen && (!this.still || busy || this.pData.some((d) => d.life > 0))) this.raf = requestAnimationFrame(this.tick);
   };
   private degrade() {
     if (this.quality > 1) this.quality = 1;
     else if (this.composer.renderTarget1.samples > 0) { this.composer.renderTarget1.samples = this.composer.renderTarget2.samples = 0; this.composer.renderTarget1.dispose(); this.composer.renderTarget2.dispose(); this.quality = 0.85; }
-    else if (this.bloom.enabled) { this.bloom.enabled = false; this.quality = 0.75; }
-    else if (this.sun.castShadow) { this.sun.castShadow = false; this.quality = 0.65; }
+    else if (this.mists.length > 2 && this.mists[0].visible) { this.mists.slice(0, -2).forEach((m) => { m.visible = false; }); }
+    else if (this.bloom.enabled) { this.bloom.enabled = false; this.quality = 0.7; }
+    else if (this.sun.castShadow) { this.sun.castShadow = false; this.quality = 0.55; }
+    else if (this.quality > 0.45) this.quality = 0.42;
     else return;
     this.renderer.setPixelRatio(this.quality); this.resize();
   }
