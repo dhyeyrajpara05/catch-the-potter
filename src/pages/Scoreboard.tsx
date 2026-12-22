@@ -1,239 +1,206 @@
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { SiteHeader } from "../components/SiteHeader";
+import { BroomRider, Cup } from "../components/Broom";
 import { Footer } from "../components/chrome";
 import { Confetti } from "../components/Confetti";
-import { Badge, Coin } from "../components/icons";
-import { publicCastle, teamWar, warOf } from "../data/war";
-import { CountUp, Empty, TypeChip } from "../components/ui";
+import { Badge, Coin, HOUSE } from "../components/icons";
+import { SiteHeader } from "../components/SiteHeader";
+import { CountUp, Empty } from "../components/ui";
 import { scoreboard, solves } from "../data/scoring";
 import { useDB, useNow, useUser } from "../data/store";
 import type { ScoreRow } from "../data/types";
+import { publicCastle, teamWar, warOf, type HouseId } from "../data/war";
 import { ago, clock, dateTime } from "../lib/format";
 
-function Chart({ rows, start, end, colourOf }: { rows: ScoreRow[]; start: number; end: number; colourOf: (id: string) => string }) {
-  const top = rows.slice(0, 5).filter((r) => r.score > 0);
-  if (!top.length) return null;
-  const W = 760, H = 230, P = { l: 44, r: 16, t: 12, b: 26 };
-  const max = Math.max(...top.map((r) => r.score)) * 1.1;
-  const clampY = (v: number) => Math.max(0, v);
-  const x = (t: number) => P.l + ((t - start) / Math.max(1, end - start)) * (W - P.l - P.r);
-  const y = (v: number) => H - P.b - (v / max) * (H - P.t - P.b);
-  const ticks = [0, .25, .5, .75, 1].map((k) => Math.round(max * k / 50) * 50);
+/** A team's score at a moment in the past. */
+const scoreAt = (r: ScoreRow, t: number) => { let v = 0; for (const h of r.history) { if (Date.parse(h.at) > t) break; v = h.score; } return v; };
+/** The next round number past the leader: where the cup stands. */
+const goalFor = (top: number) => { const step = top < 400 ? 100 : top < 2000 ? 250 : top < 6000 ? 500 : 1000; return Math.max(step, Math.ceil((top * 1.04) / step) * step); };
+const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+const pts = (n: number) => n.toLocaleString("en-IN");
+
+/** Night over the valley, with house towers along the course. Drawn once; nothing here moves except the clouds. */
+function Valley() {
+  const hill = (seed: number, base: number, amp: number) => { let d = `M0 400V${base}`; for (let x = 0; x <= 1200; x += 30) d += `L${x} ${(base - Math.abs(Math.sin(x * 0.006 + seed) + Math.sin(x * 0.017 + seed * 2) * 0.45) * amp).toFixed(1)}`; return `${d}V400Z`; };
+  const C = ["gryffindor", "slytherin", "ravenclaw", "hufflepuff"] as HouseId[];
   return (
-    <figure className="panel p-5">
-      <figcaption className="mb-2 flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
-        {top.map((r, i) => <span key={r.teamId} className="inline-flex items-center gap-1.5"><i className="h-2 w-4 rounded-full" style={{ background: colourOf(r.teamId) }} />{r.teamName}</span>)}
-      </figcaption>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Score over time for the top teams">
-        {ticks.map((v) => (
-          <g key={v}><line x1={P.l} x2={W - P.r} y1={y(v)} y2={y(v)} stroke="#a58c5c" strokeDasharray="3 4" />
-            <text x={P.l - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fill="#4a3518">{v}</text></g>
-        ))}
-        <text x={P.l} y={H - 6} fontSize="11" fill="#4a3518">{clock(new Date(start).toISOString())}</text>
-        <text x={W - P.r} y={H - 6} fontSize="11" fill="#4a3518" textAnchor="end">{clock(new Date(end).toISOString())}</text>
-        {top.map((r, i) => {
-          let d = `M${x(start)},${y(0)}`;
-          let prev = 0;
-          for (const h of r.history) { const t = Date.parse(h.at); d += ` H${x(t)} V${y(clampY(h.score))}`; prev = clampY(h.score); }
-          d += ` H${x(end)}`;
+    <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
+      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="vsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#060a18" /><stop offset=".55" stopColor="#14203c" /><stop offset="1" stopColor="#3a3a52" /></linearGradient>
+        </defs>
+        <rect width="1200" height="400" fill="url(#vsky)" />
+        {Array.from({ length: 90 }, (_, i) => <circle key={i} cx={(i * 197.3) % 1200} cy={(i * 71.7) % 230} r={i % 7 ? 0.7 : 1.4} fill="#fff" opacity={0.25 + (i % 5) * 0.13} />)}
+        <path d={hill(1, 300, 46)} fill="#1b2742" /><path d={hill(4, 330, 38)} fill="#131c31" />
+        <path d="M812 310v-52l5-14 5 14v18h9v-40l7-24 7 24v36h10v-64l8-34 8 34v58h12v-30l6-20 6 20v36h11v-20l5-14 5 14v52z" fill="#0d1424" />{[[838, 250], [863, 222], [863, 240], [889, 262], [905, 280], [817, 268]].map(([x, y]) => <rect key={`${x}${y}`} x={x} y={y} width="2.500" height="5" fill="#ffc36a" />)}
+        <path d={hill(2.4, 366, 22)} fill="#0a101d" />
+        {[70, 250, 430, 610, 790, 970, 1130].map((x, i) => { const h = HOUSE[C[i % 4]], y = 318 + (i % 2) * 12; return <g key={x}><path d={`M${x - 15} 400V${y}h30v82z`} fill={h.dark} />{[0, 1, 2, 3].map((k) => <path key={k} d={`M${x - 15} ${y + 8 + k * 20}h30v10h-30z`} fill={h.a} opacity=".8" />)}<path d={`M${x - 19} ${y}h38l-6-9h-26z`} fill="#0a0d16" /><path d={`M${x} ${y - 9}v-26l17 6-17 7`} stroke="#0a0d16" fill={h.a} /></g>; })}
+      </svg>
+      <div className="absolute left-[7%] top-[13%] h-20 w-20 rounded-full sm:h-28 sm:w-28" style={{ background: "radial-gradient(circle at 60% 40%, #fffbe8, #efe3bd 60%, #cdbf96)", boxShadow: "0 0 60px 22px rgb(190 205 245 / .28), 0 0 170px 70px rgb(140 165 230 / .16)" }} />
+      <div className="drift absolute -left-1/4 top-[38%] h-40 w-[150%] opacity-40" style={{ background: "radial-gradient(28% 50% at 20% 50%, rgb(170 185 220 / .35), transparent), radial-gradient(22% 40% at 62% 60%, rgb(170 185 220 / .28), transparent)" }} />
+    </div>
+  );
+}
+
+function Race({ rows, at, replaying, selected, mine, onPick }: { rows: ScoreRow[]; at: number | null; replaying: boolean; selected: string | null; mine?: string | null; onPick: (id: string) => void }) {
+  const db = useDB(), box = useRef<HTMLDivElement>(null), [w, setW] = useState(0);
+  useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(el.clientWidth)); ro.observe(el); return () => ro.disconnect(); }, []);
+  const small = w < 720, lane = rows.length > 12 ? 50 : small ? 64 : 70, rider = small ? 66 : 104, tag = small ? 152 : 252, cup = small ? 26 : 130, pad = small ? 8 : 24;
+  const goal = goalFor(Math.max(0, ...rows.map((r) => r.score)));
+  const now = rows.map((r) => ({ r, s: at === null ? r.score : scoreAt(r, at) })), place = new Map([...now].sort((a, b) => b.s - a.s || a.r.rank - b.r.rank).map((x, i) => [x.r.teamId, i]));
+  const track = Math.max(40, w - pad - cup - tag - rider), xOf = (s: number) => (Math.max(0, s) / goal) * track;
+  const step = goal / (small ? 2 : 5), move = replaying ? "transform .16s linear" : "transform 1.5s cubic-bezier(.2,.7,.2,1)";
+  return (
+    <div ref={box} className="relative overflow-hidden rounded-[4px] border border-[rgb(var(--trim)/.55)]" style={{ height: rows.length * lane + 118 }}>
+      <Valley />
+      {/* lanterns marking the distance */}
+      {w > 0 && Array.from({ length: small ? 2 : 5 }, (_, i) => { const v = Math.round(step * i), x = pad + tag + rider + xOf(v); return (
+        <div key={i} className="absolute inset-y-0 w-px bg-gradient-to-b from-[#FFD58A]/50 via-[#FFD58A]/15 to-transparent" style={{ left: x }} aria-hidden="true"><span className="absolute left-0 top-2 -translate-x-1/2 text-[14px] font-bold tabular text-[#FFE2AE]">{pts(v)}</span></div>); })}
+      {w > 0 && <div className="absolute inset-y-0" style={{ left: pad + tag + rider + track }} aria-hidden="true">
+        <div className="absolute inset-y-0 left-0 w-[3px] bg-[#FFDF9A] shadow-[0_0_26px_8px_rgb(255_190_80/.55)]" />
+        <span className="absolute top-2 -translate-x-[115%] whitespace-nowrap text-[14px] font-bold tabular text-[#FFE2AE] sm:left-3 sm:translate-x-0">{pts(goal)}</span>
+        {!small && <div className="absolute left-3 top-1/2 -translate-y-[62%] drop-shadow-[0_0_26px_rgb(255_190_80/.75)]"><Cup size={104} /></div>}
+      </div>}
+      <ol>
+        {w > 0 && now.map(({ r, s }) => {
+          const h = HOUSE[teamWar(db, r.teamId).house], p = place.get(r.teamId)!, on = selected === r.teamId, me = mine === r.teamId;
           return (
-            <g key={r.teamId}>
-              <motion.path d={d} fill="none" stroke={colourOf(r.teamId)} strokeWidth={i === 0 ? 3 : 2.2} strokeLinejoin="round"
-                {...({ initial: { pathLength: 0 }, animate: { pathLength: 1 } } as object)} transition={{ duration: 1.1, delay: i * .08 }} />
-              <circle cx={x(end)} cy={y(prev)} r="4" fill={colourOf(r.teamId)} />
-            </g>
+            <li key={r.teamId} className="absolute left-0 top-9" style={{ transform: `translateY(${p * lane}px)`, transition: "transform .7s cubic-bezier(.3,.7,.2,1)", zIndex: on ? 5 : 1 }}>
+              <button className="group flex items-center rounded-[4px] text-left" style={{ height: lane, width: tag + rider, transform: `translateX(${pad + xOf(s)}px)`, transition: move }} onClick={() => onPick(r.teamId)} aria-pressed={on}
+                aria-label={`${nth(p + 1)}, ${r.teamName}, ${s} points${me ? ", your team" : ""}`}>
+                {/* the pennant each rider tows */}
+                <span className="relative flex h-[42px] shrink-0 items-center gap-1.5 pl-[18px] pr-2 sm:gap-2 sm:pl-5 sm:pr-2.5" style={{ width: tag, color: h.ink }}>
+                  <span className="absolute inset-0 drop-shadow-[0_3px_6px_rgb(0_0_0/.6)]"><span className={`absolute inset-0 transition-[filter] ${on ? "brightness-125" : "group-hover:brightness-110"}`} style={{ background: `linear-gradient(90deg, ${h.dark}, ${h.a} 45%)`, clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%, 11px 50%)", ...(h.ink === "#1c140a" ? { background: `linear-gradient(90deg, #8a6209, #E3B23C 45%)` } : {}) }} /></span>
+                  <span className="relative font-display text-[17px] font-bold tabular">{p + 1}</span>
+                  <span className="relative line-clamp-2 min-w-0 flex-1 text-[14px] font-bold leading-[1.1] sm:line-clamp-1 sm:text-[17px]">{r.teamName}</span>
+                  <span className="relative text-[15px] font-bold tabular sm:text-[19px]">{pts(s)}</span>
+                  {(on || me) && <span className="absolute inset-x-3 -bottom-[3px] h-[3px] bg-[#FFDF9A]" />}
+                </span>
+                <span className="h-px w-2 shrink-0 bg-[#E9DDBF]/70" />
+                <span className="relative shrink-0"><span className="hover-bob block" style={{ animationDelay: `${-(r.teamId.charCodeAt(r.teamId.length - 1) % 7) * 0.5}s` }}><BroomRider house={teamWar(db, r.teamId).house} width={rider - 8} /></span></span>
+              </button>
+            </li>
           );
         })}
-      </svg>
-    </figure>
-  );
-}
-
-const LINE = ["#9C1C1C", "#1B6B43", "#1E4AA8", "#A86F00", "#6A2C91", "#0B6F80", "#A8326F", "#3F3A33"];
-
-/** Tall glasses filled with house gems: the higher the score, the fuller the glass. */
-function Skyline({ rows, myTeam }: { rows: ScoreRow[]; myTeam?: string | null }) {
-  const db = useDB();
-  const max = Math.max(1, ...rows.map((r) => r.score));
-  const GEM = { gryffindor: ["#ff5a4a", "#b3121b", "#4d0308"], slytherin: ["#5dffa8", "#0f8a4f", "#02331b"], ravenclaw: ["#7db4ff", "#1f4fc4", "#071a55"], hufflepuff: ["#ffe07a", "#d29312", "#5a3a02"] };
-  return (
-    <figure className="night overflow-x-auto">
-      <figcaption className="sr-only">Glasses filled with gems show each team's score</figcaption>
-      <ol className="mx-auto flex w-max items-end gap-4 px-6 pb-5 pt-7 sm:gap-7">
-        {rows.map((r) => { const g = GEM[teamWar(db, r.teamId).house], h = 14 + Math.max(0, r.score / max) * 196; return (
-          <li key={r.teamId} className="flex w-[84px] flex-col items-center">
-            <span className="mb-2 font-display text-[20px] font-bold leading-none text-[#F6E0AC]">{r.score}</span>
-            <div className="h-3 w-[58px] rounded-t-[4px] bg-gradient-to-r from-[#5b3f14] via-[#e8c67c] to-[#5b3f14]" />
-            <div className="relative h-[222px] w-[44px] overflow-hidden border-x border-white/30 bg-gradient-to-r from-white/15 via-white/[.03] to-white/10">
-              <motion.div className="absolute inset-x-0 bottom-0" initial={{ height: 0 }} animate={{ height: h }} transition={{ duration: 1.5, ease: [0.2, 0.7, 0.2, 1] }}
-                style={{ backgroundColor: g[2], backgroundImage: `radial-gradient(circle at 38% 32%, #fff 0 5%, ${g[0]} 16%, ${g[1]} 46%, ${g[2]} 72%, transparent 74%), radial-gradient(circle at 38% 32%, #fff 0 5%, ${g[0]} 16%, ${g[1]} 46%, ${g[2]} 72%, transparent 74%)`, backgroundSize: "15px 14px", backgroundPosition: "0 0, 7.5px 7px", boxShadow: `0 0 26px ${g[1]}` }} />
-              <span className="absolute inset-y-0 left-[7px] w-[5px] bg-gradient-to-b from-white/50 via-white/10 to-white/30 blur-[1px]" />
-            </div>
-            <div className="h-4 w-[64px] rounded-b-[4px] bg-gradient-to-r from-[#5b3f14] via-[#e8c67c] to-[#5b3f14]" />
-            <span className={`mt-2.5 min-h-[34px] text-center text-[14.5px] leading-[1.15] ${r.teamId === myTeam ? "font-bold text-[#F0D08A]" : ""}`}>{r.teamName}</span>
-          </li>); })}
       </ol>
-    </figure>
+    </div>
   );
 }
 
-const RANK_KEY = "ctp:ranks";
+/** Replays the event from the first point to now in a few seconds. */
+function useReplay(start: number, end: number) {
+  const [at, setAt] = useState<number | null>(null), [playing, setPlaying] = useState(false), raf = useRef(0);
+  const stop = () => { cancelAnimationFrame(raf.current); setPlaying(false); };
+  const play = () => {
+    stop(); setPlaying(true); const t0 = performance.now(), dur = 14000; let last = 0;
+    const go = (n: number) => { const k = (n - t0) / dur; if (k >= 1) { setAt(null); setPlaying(false); return; } if (n - last > 80) { last = n; setAt(start + (end - start) * Math.max(0, k)); } raf.current = requestAnimationFrame(go); };
+    raf.current = requestAnimationFrame(go);
+  };
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  return { at, playing, play, stop, seek: (t: number) => { stop(); setAt(t >= end - 1000 ? null : t); } };
+}
 
-/** Remembers each team's rank from the last visit, so the board can show who moved. */
-function useRankMoves(rows: ScoreRow[]) {
-  const [before] = useState<Record<string, number>>(() => { try { return JSON.parse(sessionStorage.getItem(RANK_KEY) ?? "{}"); } catch { return {}; } });
-  const prevLeader = useRef<string | null>(rows[0]?.score ? rows[0].teamId : null);
-  const [party, setParty] = useState(0);
-  const leader = rows[0]?.score ? rows[0].teamId : null;
-  useEffect(() => {
-    try { sessionStorage.setItem(RANK_KEY, JSON.stringify(Object.fromEntries(rows.map((r) => [r.teamId, r.rank])))); } catch { /* ignore */ }
-    if (leader && prevLeader.current && leader !== prevLeader.current) setParty((p) => p + 1);
-    prevLeader.current = leader;
-  }, [rows, leader]);
-  return { move: (r: ScoreRow) => (before[r.teamId] ? before[r.teamId] - r.rank : 0), party };
+/** A short burst of confetti when the lead changes while you watch. */
+function useNewLeader(rows: ScoreRow[]) {
+  const leader = rows[0]?.score ? rows[0].teamId : null, prev = useRef(leader), [party, setParty] = useState(0);
+  useEffect(() => { if (leader && prev.current && leader !== prev.current) setParty((p) => p + 1); prev.current = leader; }, [leader]);
+  return party;
 }
 
 export default function Scoreboard() {
-  const db = useDB();
-  const user = useUser();
-  const now = useNow(5000);
-  const [open, setOpen] = useState<string | null>(null);
-  const isAdmin = user?.role === "admin";
-  const frozen = db.settings.freezeAt && !isAdmin ? new Date(db.settings.freezeAt) : undefined;
-  const rows = scoreboard(db, { until: frozen && frozen < now ? frozen : undefined });
-  const hidden = !db.settings.scoreboardVisible && !isAdmin;
-  const firstSolve = db.submissions.filter((s) => s.correct).map((s) => Date.parse(s.at)).sort((a, b) => a - b)[0];
-  const start = db.settings.startsAt ? Date.parse(db.settings.startsAt) : firstSolve ?? now.getTime() - 3600_000;
-  const end = Math.min(now.getTime(), frozen ? frozen.getTime() : Infinity);
-  const colourOf = (id: string) => LINE[Math.max(0, db.teams.findIndex((t) => t.id === id)) % LINE.length];
-  const { move, party } = useRankMoves(rows);
-  const recentSolves = solves(db, frozen && frozen < now ? frozen : undefined)
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
-    .slice(0, 15);
-  const teamNames = new Map(db.teams.map((t) => [t.id, t.name]));
-  const challengesById = new Map(db.challenges.map((c) => [c.id, c]));
-  const typesById = new Map(db.types.map((t) => [t.id, t]));
+  const db = useDB(), user = useUser(), now = useNow(5000), isAdmin = user?.role === "admin";
+  const freeze = db.settings.freezeAt && !isAdmin ? new Date(db.settings.freezeAt) : undefined, frozen = freeze && freeze < now ? freeze : undefined;
+  const rows = scoreboard(db, { until: frozen }), hidden = !db.settings.scoreboardVisible && !isAdmin;
+  const [picked, setPicked] = useState<string | null>(null), party = useNewLeader(rows);
+  const first = Math.min(...rows.flatMap((r) => (r.history[0] ? [Date.parse(r.history[0].at)] : []))), end = frozen?.getTime() ?? Math.min(now.getTime(), db.settings.endsAt ? Date.parse(db.settings.endsAt) : Infinity);
+  const start = Math.min(db.settings.startsAt ? Date.parse(db.settings.startsAt) : Infinity, first), started = Number.isFinite(first);
+  const replay = useReplay(start, end);
+  const name = new Map(db.teams.map((t) => [t.id, t.name]));
+
+  // ---- what a commentator would point out
+  const recent = Math.max(start, end - 30 * 60_000);
+  const climb = rows.map((r) => ({ r, up: r.score - scoreAt(r, recent) })).sort((a, b) => b.up - a.up)[0];
+  const duel = rows.slice(1).map((r, i) => ({ a: rows[i], b: r, gap: rows[i].score - r.score })).filter((d) => d.b.score > 0).sort((x, y) => x.gap - y.gap)[0];
+  const mine = rows.find((r) => r.teamId === user?.teamId), ahead = mine && rows[mine.rank - 2];
+  const talk: [string, string][] = !started ? [] : [
+    ["Out in front", rows[1] ? (rows[0].score === rows[1].score ? `${rows[0].teamName} and ${rows[1].teamName} are level. ${rows[0].teamName} got there first.` : `${rows[0].teamName}, ${pts(rows[0].score - rows[1].score)} clear of ${rows[1].teamName}.`) : `${rows[0].teamName}.`],
+    ...(mine ? [["Your team", ahead ? `${nth(mine.rank)}. ${mine.score === ahead.score ? `Level with ${ahead.teamName}; any point puts you past them.` : `${pts(ahead.score - mine.score + 1)} more to pass ${ahead.teamName}.`}` : "You're leading. Mind your shields."] as [string, string]] : []),
+    ...(duel && !(duel.a === rows[0]) ? [["Closest duel", duel.gap ? `${duel.a.teamName} and ${duel.b.teamName}, ${pts(duel.gap)} apart.` : `${duel.a.teamName} and ${duel.b.teamName}, neck and neck.`] as [string, string]] : []),
+    ...(climb && climb.up > 0 ? [["Flying fastest", `${climb.r.teamName}, up ${pts(climb.up)} in the last half hour.`] as [string, string]] : []),
+  ];
+  const cut = frozen?.getTime() ?? Infinity;
+  const feed = useMemo(() => {
+    const ch = new Map(db.challenges.map((c) => [c.id, c])), ty = new Map(db.types.map((t) => [t.id, t.name]));
+    return [
+      ...solves(db, frozen).map((s) => { const c = ch.get(s.challengeId); return { id: `s${s.teamId}${s.challengeId}`, at: s.at, team: s.teamId, text: ` solved ${c?.title ?? `a ${(c && ty.get(c.typeId)) ?? "hidden"} challenge`}`, n: c && !c.archivedAt ? c.points : 0 }; }),
+      ...warOf(db).attacks.filter((a) => Date.parse(a.at) <= cut).map((a) => ({ id: a.id, at: a.at, team: a.to, text: a.outcome === "hit" ? ` was hit by ${a.spell} from ${name.get(a.from) ?? "a rival"}` : ` held off ${a.spell} from ${name.get(a.from) ?? "a rival"}`, n: a.outcome === "hit" ? -a.damage : 0 })),
+    ].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 9);
+  }, [db, cut]); // eslint-disable-line react-hooks/exhaustive-deps
+  const show = rows.find((r) => r.teamId === picked) ?? mine ?? rows[0];
 
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-[34px] font-bold">House points</h1>
-            <p className="mt-1 max-w-xl text-[15px] text-deep/80">Every team stands alone; houses don't add up. A score is the vault plus what the castle is worth. On equal scores, whoever got there first ranks higher.</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {frozen && frozen < now && <p className="rounded-full bg-brass-100 px-4 py-1.5 text-[13px] font-semibold text-brass-600">Frozen at {dateTime(db.settings.freezeAt)}. Final standings at the reveal.</p>}
-            <Link to="/live" className="btn btn-line btn-sm">Live display</Link>
-          </div>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3 py-8 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 px-2 sm:px-0">
+          <div><h1 className="text-[clamp(32px,5vw,50px)] leading-none">The race for the cup</h1><p className="mt-2 text-[17px]">Every point carries your broom further. Lose a castle wall and you drop back.</p></div>
+          {frozen && <p className="max-w-sm rounded-[3px] bg-brass-100 px-4 py-2 text-[15px] font-bold">Mist has covered the course since {dateTime(db.settings.freezeAt)}. The rest is revealed at the end.</p>}
         </div>
-
-        {hidden ? (
-          <div className="mt-10"><Empty title="The scoreboard is hidden for now">The organisers will reveal it soon. Keep solving.</Empty></div>
-        ) : rows.length === 0 ? (
-          <div className="mt-10"><Empty title="No teams yet">Teams appear here once the organisers add them.</Empty></div>
-        ) : (
+        {hidden ? <div className="mt-8"><Empty title="The race is hidden for now">The organisers will reveal it soon. Keep solving.</Empty></div>
+          : !rows.length ? <div className="mt-8"><Empty title="No riders yet">Teams line up here once the organisers add them.</Empty></div> : (
           <>
             {party > 0 && <Confetti fire={party} />}
-            {party > 0 && (
-              <motion.p key={`lead-${party}`} initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} role="status"
-                className="mt-6 rounded-[3px] bg-brass px-5 py-3 text-[15px] font-semibold text-deep">New leader: {rows[0].teamName} takes the lead.</motion.p>
-            )}
-            <div className="mt-8"><Skyline rows={rows} myTeam={user?.teamId} /></div>
-            <div className="mt-6"><Chart rows={rows} start={start} end={end} colourOf={colourOf} /></div>
-            <LayoutGroup>
-              <ol className="mt-6 space-y-2">
-                {rows.map((r) => {
-                  const mine = user?.teamId === r.teamId;
-                  const expanded = open === r.teamId;
-                  return (
-                    <motion.li layout key={r.teamId} transition={{ type: "spring", stiffness: 380, damping: 34 }}
-                      className={`panel overflow-hidden ${mine ? "outline outline-2 outline-[#F0D08A]" : ""}`}>
-                      <button className="flex w-full items-center gap-4 px-4 py-3.5 text-left sm:px-5" onClick={() => setOpen(expanded ? null : r.teamId)} aria-expanded={expanded}>
-                        <span className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-full font-display text-[15px] font-bold ${r.rank === 1 && r.score > 0 ? "bg-brass text-deep" : "bg-aqua-200 text-deep/80"}`}>
-                          {r.rank}
-                          {r.rank === 1 && r.score > 0 && <span className="absolute -top-3 text-[15px]" aria-label="leader">👑</span>}
-                        </span>
-                        <span className="w-9 shrink-0 text-center text-[13.5px] font-bold tabular">
-                          {move(r) > 0 ? <motion.span initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-kelp-600" title={`Up ${move(r)} since you last looked`}>▲{move(r)}</motion.span>
-                            : move(r) < 0 ? <motion.span initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="text-coral" title={`Down ${-move(r)} since you last looked`}>▼{-move(r)}</motion.span>
-                            : null}
-                        </span>
-                        <Badge house={teamWar(db, r.teamId).house} level={publicCastle(warOf(db).config, teamWar(db, r.teamId), now.getTime()).level} size={38} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[16px] font-semibold">{r.teamName}{mine && <span className="ml-2 text-[13px] font-semibold text-kelp-600">your team</span>}</span>
-                          <span className="text-[13px] text-deep/80">{r.solves} solved{r.lastSolveAt && `, last at ${clock(r.lastSolveAt)}`}{r.hintCost > 0 && <span className="text-coral">, −{r.hintCost} on hints</span>}</span>
-                        </span>
-                        <span className="text-right">
-                          <span className="inline-flex items-center gap-1.5"><CountUp value={r.score} className="font-display text-[26px]" /><Coin size={24} /></span>
-                        </span>
-                        <svg className={`shrink-0 text-fin transition-transform ${expanded ? "rotate-180" : ""}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {expanded && (
-                          <motion.div initial={{ height: 0 }} animate={{ height: "auto" }} exit={{ height: 0 }} className="overflow-hidden">
-                            <ul className="space-y-2 border-t border-fin-200/60 px-5 py-4">
-                              {r.members.map((m) => (
-                                <li key={m.userId} className="grid grid-cols-[9rem_1fr_4.5rem] items-center gap-3 text-[14px] sm:grid-cols-[12rem_1fr_5rem]">
-                                  <span className="truncate">{m.name}</span>
-                                  <span className="h-2 overflow-hidden rounded-full bg-aqua-200">
-                                    <motion.span className="block h-full rounded-full bg-kelp" initial={{ width: 0 }} animate={{ width: `${r.score + r.hintCost ? (m.points / (r.score + r.hintCost)) * 100 : 0}%` }} />
-                                  </span>
-                                  <span className="tabular text-right font-semibold">{m.points}</span>
-                                </li>
-                              ))}
-                              {r.hintCost > 0 && <li className="text-[13px] text-coral">Hints opened: −{r.hintCost} points from the team total</li>}
-                            </ul>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.li>
-                  );
-                })}
-              </ol>
-            </LayoutGroup>
-            <section className="panel mt-8 p-5" aria-label="Live solve feed">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-[16px] font-semibold">Live solve feed</h2>
-                <span className="text-[13.5px] text-deep/80">Updates every few seconds</span>
+            {party > 0 && <motion.p key={party} role="status" initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="mt-5 rounded-[3px] bg-brass px-5 py-2.5 text-[17px] font-bold">{rows[0].teamName} takes the lead!</motion.p>}
+            <div className="mt-6"><Race rows={rows} at={replay.at} replaying={replay.playing} selected={show?.teamId ?? null} mine={user?.teamId} onPick={setPicked} /></div>
+            {started && (
+              <div className="night mt-2 flex items-center gap-4 px-4 py-2.5">
+                <button className="btn btn-brass btn-sm shrink-0" onClick={() => (replay.playing ? replay.stop() : replay.play())}>{replay.playing ? "Pause" : "Replay the race"}</button>
+                <input type="range" className="min-w-0 flex-1 accent-[#E2B13C]" aria-label="Rewind the race" min={start} max={end} step={1000} value={replay.at ?? end} onChange={(e) => replay.seek(Number(e.target.value))} aria-valuetext={replay.at === null ? "Now" : clock(new Date(replay.at).toISOString())} />
+                <span className="w-[74px] shrink-0 text-right text-[15px] font-bold tabular">{replay.at === null ? (frozen ? "Frozen" : "Now") : clock(new Date(replay.at).toISOString())}</span>
               </div>
-              {recentSolves.length === 0 ? (
-                <p className="text-[14px] text-deep/80">No challenges solved yet.</p>
-              ) : (
-                <ul className="divide-y divide-fin-200/60">
-                  <AnimatePresence initial={false}>
-                    {recentSolves.map((s) => {
-                      const ch = challengesById.get(s.challengeId);
-                      const ty = ch ? typesById.get(ch.typeId) : undefined;
-                      const mine = user?.teamId === s.teamId;
-                      return (
-                        <motion.li key={`${s.teamId}:${s.challengeId}:${s.at}`} layout
-                          initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-                          transition={{ duration: 1.1 }}
-                          className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[14px]">
-                          <span className="flex min-w-0 flex-wrap items-center gap-2">
-                            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-kelp" aria-hidden="true" />
-                            <b className={mine ? "text-kelp-600" : "text-deep"}>{teamNames.get(s.teamId) ?? "Team"}</b>
-                            <span className="text-deep/80">solved</span>
-                            <b>{ch?.title ? ch.title : `a ${ty?.name ?? "CTF"} challenge`}</b>
-                            {ty && <TypeChip type={ty} />}
-                            {ch && <span className="tabular text-[13px] font-semibold text-brass-600">+{ch.points} pts</span>}
-                          </span>
-                          <span className="shrink-0 text-[13.5px] text-deep/80 tabular">{ago(s.at, now)}</span>
-                        </motion.li>
-                      );
-                    })}
-                  </AnimatePresence>
-                </ul>
-              )}
-            </section>
+            )}
+            {!started && <p className="night mt-2 px-5 py-3 text-[17px]">Everyone is on the starting line. The first flag gets a team off the ground.</p>}
+
+            {talk.length > 0 && <dl className="mt-8 grid gap-x-10 gap-y-5 px-2 sm:grid-cols-2 sm:px-0 lg:grid-flow-col lg:grid-cols-none lg:auto-cols-fr">{talk.map(([k, v]) => <div key={k}><dt className="font-display text-[17px] font-bold text-[#E8C67C]">{k}</dt><dd className="mt-0.5 text-[18px] leading-snug">{v}</dd></div>)}</dl>}
+
+            <div className="mt-9 grid items-start gap-6 lg:grid-cols-[1fr_1.15fr]">
+              {show && <RiderCard key={show.teamId} r={show} mine={show === mine} now={now.getTime()} />}
+              <section className="panel px-6 py-5" aria-label="Commentary">
+                <h2 className="text-[23px]">From the commentary box</h2>
+                {!feed.length ? <p className="mt-2 text-[17px]">Quiet so far. Solves and spells are called out here.</p> : (
+                  <ul className="mt-2 divide-y divide-fin-200 text-[17px]">{feed.map((f) => (
+                    <li key={f.id} className="flex items-baseline gap-3 py-2"><span className="min-w-0 flex-1"><b>{name.get(f.team) ?? "A team"}</b>{f.text}</span>{f.n !== 0 && <b className={`tabular ${f.n > 0 ? "text-kelp-600" : "text-coral"}`}>{f.n > 0 ? "+" : "−"}{Math.abs(f.n)}</b>}<span className="shrink-0 whitespace-nowrap text-right text-[15px] tabular sm:w-[92px]">{ago(f.at, now)}</span></li>
+                  ))}</ul>
+                )}
+                <Link to="/live" className="btn btn-line btn-sm mt-3">Watch the castles on the map</Link>
+              </section>
+            </div>
           </>
         )}
       </main>
       <Footer />
     </div>
+  );
+}
+
+/** The chosen team up close: where its points come from and who earned them. */
+function RiderCard({ r, mine, now }: { r: ScoreRow; mine: boolean; now: number }) {
+  const db = useDB(), w = teamWar(db, r.teamId), h = HOUSE[w.house], best = Math.max(1, ...r.members.map((m) => m.points));
+  return (
+    <section className="panel overflow-hidden" aria-label={r.teamName}>
+      <div className="flex items-center gap-3 px-5 py-4 sm:gap-4 sm:px-6 sm:py-5" style={{ background: `linear-gradient(100deg, ${h.dark}, ${h.a})`, color: h.ink === "#1c140a" ? "#FFF3D2" : h.ink }}>
+        <Badge house={w.house} level={publicCastle(warOf(db).config, w, now).level} size={58} />
+        <div className="min-w-0 flex-1"><h2 className="text-[20px] leading-tight sm:text-[25px]">{r.teamName}</h2><p className="text-[16px]">{nth(r.rank)} place, {h.name}{mine && ", your team"}</p></div>
+        <span className="inline-flex items-center gap-1.5"><CountUp value={r.score} className="font-display text-[24px] font-bold sm:text-[32px]" /><Coin size={26} /></span>
+      </div>
+      <div className="px-6 pb-5 pt-4 text-[17px]">
+        <p><b className="tabular">{pts(r.vault)}</b> in the vault, <b className="tabular">{pts(r.castle)}</b> in the castle. {r.solves} flag{r.solves === 1 ? "" : "s"} found{r.hintCost > 0 && `, ${r.hintCost} spent on hints`}.</p>
+        <ul className="mt-3 space-y-2.5">{r.members.map((m) => (
+          <li key={m.userId}><div className="flex justify-between gap-3"><span className="truncate">{m.name}</span><b className="tabular">{pts(m.points)}</b></div>
+            <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-black/15"><motion.div className="h-full" style={{ background: h.a }} initial={{ width: 0 }} animate={{ width: `${(Math.max(0, m.points) / best) * 100}%` }} /></div></li>
+        ))}</ul>
+      </div>
+    </section>
   );
 }

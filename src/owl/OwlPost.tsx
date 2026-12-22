@@ -48,13 +48,13 @@ export function OwlPost() {
     if (latest?.id === last.current) return;
     const isNew = latest && (!last.current || db.notifications.some((n) => n.id === last.current) || db.notifications.length === 1);
     last.current = latest?.id;
-    if (!latest || !isNew || loc.pathname === "/notifications") return;
+    if (!latest || !isNew || loc.pathname === "/notifications" || loc.pathname === "/results") return; // the podium speaks for itself
     setPaper(null);
     const small = innerWidth < 640;
     void fly(small ? 0.5 : 1 - 215 / innerWidth, small ? 0.66 : 1 - 300 / innerHeight).then(() => setPaper(latest));
   }, [latest, db.notifications, loc.pathname, fly]);
   useEffect(() => { if (!paper || paper.level === "important") return; const t = setTimeout(() => setPaper(null), 14_000); return () => clearTimeout(t); }, [paper]);
-  useEffect(() => { if (loc.pathname === "/notifications") setPaper(null); }, [loc.pathname]);
+  useEffect(() => { if (loc.pathname === "/notifications" || loc.pathname === "/results") setPaper(null); }, [loc.pathname]);
   return (
     <AnimatePresence>
       {paper && (

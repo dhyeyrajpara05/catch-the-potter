@@ -7,7 +7,7 @@
 import { BackendError, isPrivateFile, parseChallengeText, triggerDownload, type Backend, type ChallengeInput, type Credential, type ParsedFile } from "./backend";
 import { BUILTIN_SOUNDS } from "./sounds";
 import type { Attack, HouseId, WarConfig, WarMode } from "./war";
-import type { BulkAction, Challenge, ChallengeFile, Finals, ChallengeType, Cue, CueKey, DB, Hint, NoticeLevel, Settings, SoundMeta, SubmitResult, User } from "./types";
+import type { BulkAction, Challenge, ChallengeFile, ChallengeType, Cue, CueKey, DB, Hint, NoticeLevel, Settings, SoundMeta, SubmitResult, User } from "./types";
 
 const TOKEN = "ctp:token";
 const POLL_MS = 3000;
@@ -162,7 +162,6 @@ export class RemoteBackend implements Backend {
     setTimeout(() => URL.revokeObjectURL(href), 5000);
   }
   setGoldenAssignment(challengeId: string, teamId: string, setId: string | null) { return this.call<void>("setGoldenAssignment", challengeId, teamId, setId); }
-  updateFinals(patch: Partial<Pick<Finals, "ctfWeight" | "pitchMax" | "judges" | "scores">>) { return this.call<void>("updateFinals", patch); }
   publishFinals(publish: boolean) { return this.call<void>("publishFinals", publish); }
   parseChallengeFile(text: string): ParsedFile { return parseChallengeText(text, this.state.types); }
 

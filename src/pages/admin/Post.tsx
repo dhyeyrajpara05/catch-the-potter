@@ -96,14 +96,14 @@ export default function Post() {
         if (when === "now" && be.db().settings.startsAt) await be.postNotification("New challenge live", `${c.title} (${c.points} points) is now open.`, "info");
         setSingle(blankChallenge(firstType));
       }
-      nav("../library");
+      nav("/admin/library");
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
 
   const filled = slots.filter((s) => s.title.trim() && s.flag?.trim()).length;
   return (
     <div className="max-w-4xl">
-      <PageHead title="Post challenges">Post five challenges together as a wave, or one challenge on its own. Flags are hashed the moment you post and are never stored as text.</PageHead>
+      <PageHead title="Add challenges">Add five together as a wave, or just one. Keep your own copy of each flag: nobody can read it here afterwards.</PageHead>
       <div className="mb-6 inline-flex rounded-full bg-white p-1 ring-1 ring-fin-200" role="tablist">
         {([["wave", `Wave of ${WAVE_SIZE}`], ["single", "Single challenge"]] as const).map(([k, l]) => (
           <button key={k} role="tab" aria-selected={mode === k} onClick={() => { setParams(k === "single" ? { mode: "single" } : {}); setError(""); setFileMsg([]); }}

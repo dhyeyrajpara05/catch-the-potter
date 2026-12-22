@@ -60,6 +60,8 @@ function Count({ value, decimals = 1, run }: { value: number; decimals?: number;
   return <span className="tabular">{v.toFixed(decimals)}</span>;
 }
 
+/** Results published before the vault and castle were listed separately still open. */
+const tidy = (r: FinalRow & { ctfScore?: number }): FinalRow => ({ ...r, score: r.score ?? r.ctfScore ?? 0, vault: r.vault ?? r.ctfScore ?? 0, castle: r.castle ?? 0 });
 const PLACE = {
   1: { label: "1st", block: "from-[#F6D27A] via-brass to-[#9C7316]", ring: "#E2B13C", h: "h-48 sm:h-64", word: "Champions" },
   2: { label: "2nd", block: "from-[#EEF6F5] via-aqua-400 to-fin", ring: "#A9DCD5", h: "h-36 sm:h-48", word: "Runners-up" },
@@ -100,9 +102,9 @@ function PodiumSpot({ row, place, shown, run }: { row?: FinalRow; place: 1 | 2 |
             <p className="text-[13px] font-semibold uppercase tracking-[0.18em]" style={{ color: p.ring }}>{p.word}</p>
             <p className={`mt-1 break-words font-display font-bold leading-tight text-white ${place === 1 ? "text-[16px] sm:text-[30px]" : "text-[13.5px] sm:text-[22px]"}`}>{row.teamName}</p>
             <p className={`whitespace-nowrap font-display font-bold ${place === 1 ? "text-[28px] sm:text-[52px]" : "text-[21px] sm:text-[38px]"}`} style={{ color: p.ring }}>
-              <Count value={row.combined} decimals={row.combined % 1 ? 1 : 0} run={run} /><span className="ml-1 text-[13px] font-medium text-white/90 sm:text-[15px]">pts</span>
+              <Count value={row.score} decimals={0} run={run} /><span className="ml-1 text-[13px] font-medium text-white/90 sm:text-[15px]">pts</span>
             </p>
-            <p className="text-[13px] leading-snug text-white/90 sm:text-[13px]"><span className="whitespace-nowrap">Vault and castle {row.ctfScore.toLocaleString("en-IN")}</span>{row.pitchAvg !== null && <> + <span className="whitespace-nowrap">Judges {row.pitchAvg}</span></>}</p>
+            <p className="text-[13px] leading-snug text-white/90 sm:text-[13px]"><span className="whitespace-nowrap">Vault {row.vault.toLocaleString("en-IN")}</span> + <span className="whitespace-nowrap">castle {row.castle.toLocaleString("en-IN")}</span></p>
             {row.members.length > 0 && <p className="mt-1 hidden truncate text-[13px] text-aqua/55 sm:block">{row.members.join(", ")}</p>}
           </motion.div>
         )}
@@ -125,8 +127,8 @@ export default function Results() {
   const isAdmin = user?.role === "admin";
   const f = db.finals ?? defaultFinals();
   const preview = isAdmin && !f.published;
-  const rows: FinalRow[] | null = useMemo(() => (f.published && f.snapshot ? f.snapshot : isAdmin ? finalStandings(db) : null), [db, f, isAdmin]);
-  const top = Math.max(1, ...(rows ?? []).map((r) => Math.max(0, r.ctfScore) + (r.pitchAvg ?? 0)));
+  const rows: FinalRow[] | null = useMemo(() => (f.published && f.snapshot ? f.snapshot.map(tidy) : isAdmin ? finalStandings(db) : null), [db, f, isAdmin]);
+  const top = Math.max(1, ...(rows ?? []).map((r) => Math.max(0, r.score)));
   const fmt = (n: number) => n.toLocaleString("en-IN", { maximumFractionDigits: 1 });
 
   // The reveal: 0 = drumroll, 1 = 3rd, 2 = 2nd, 3 = 1st (+ confetti), 4 = everyone. Plays once per published result per browser.
@@ -156,7 +158,7 @@ export default function Results() {
           <div className="relative">
             <p className="font-display text-[30px] font-bold sm:text-[40px]">The cup is still up for grabs</p>
             <p className="mx-auto mt-3 max-w-md text-white/90">Final standings appear here once the organisers publish them. Watch the Daily Prophet.</p>
-            <Link className="btn btn-brass mt-6" to="/scoreboard">See the CTF scoreboard</Link>
+            <Link className="btn btn-brass mt-6" to="/scoreboard">Watch the race</Link>
           </div>
         </main>
         <Footer dark />
@@ -172,7 +174,7 @@ export default function Results() {
       <Confetti fire={boom} />
       {preview && (
         <p className="relative z-10 bg-brass px-5 py-2 text-center text-[14px] font-semibold text-deep">
-          Preview: players can't see this page until you publish it from <Link className="underline" to="/admin/finals">Admin → Final results</Link>. Scores below are live.
+          Preview: players can't see this page until you publish it from <Link className="underline" to="/admin/finals">Ministry, Results</Link>. Scores below are live.
         </p>
       )}
       <main className="relative flex-1 overflow-hidden">
@@ -211,34 +213,34 @@ export default function Results() {
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <h2 className="font-display text-[22px] font-bold">Every team</h2>
             <p className="flex items-center gap-4 text-[13.5px] text-white/90">
-              <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-4 rounded-full bg-kelp-300" />CTF points</span>
-              <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-4 rounded-full bg-brass" />Judges' average</span>
+              <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-4 rounded-full bg-kelp-300" />Vault</span>
+              <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-4 rounded-full bg-brass" />Castle</span>
             </p>
           </div>
           <ol className="space-y-2">
             {rows.map((r, i) => {
-              const ctfPart = Math.max(0, r.ctfScore) / top * 100, pitchPart = (r.pitchAvg ?? 0) / top * 100;
+              const vaultPart = Math.max(0, r.vault) / top * 100, castlePart = Math.max(0, r.castle) / top * 100;
               return (
                 <motion.li key={r.teamId} className={`grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 rounded-[3px] px-4 py-3 ${i < 3 ? "bg-white/10 ring-1 ring-brass/40" : "bg-white/5"}`}
                   initial={false} animate={{ opacity: stage >= 4 ? 1 : 0, x: stage >= 4 ? 0 : -20 }} transition={{ delay: stage >= 4 && run ? i * .05 : 0 }}>
                   <span className={`grid h-9 w-9 place-items-center rounded-full font-display text-[15px] font-bold ${i < 3 ? "bg-brass text-deep" : "bg-white/10 text-aqua"}`}>{r.rank}</span>
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">{r.teamName}</span>
-                    <span className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-white/10" role="img" aria-label={`CTF ${r.ctfScore} points plus judges ${r.pitchAvg ?? 0}`}>
-                      <motion.span className="h-full bg-kelp-300" initial={false} animate={{ width: stage >= 4 ? `${ctfPart}%` : "0%" }} transition={{ duration: .8, delay: run ? .2 + i * .05 : 0 }} />
-                      <motion.span className="h-full bg-brass" initial={false} animate={{ width: stage >= 4 ? `${pitchPart}%` : "0%" }} transition={{ duration: .8, delay: run ? .45 + i * .05 : 0 }} />
+                    <span className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-white/10" role="img" aria-label={`Vault ${r.vault} plus castle ${r.castle}`}>
+                      <motion.span className="h-full bg-kelp-300" initial={false} animate={{ width: stage >= 4 ? `${vaultPart}%` : "0%" }} transition={{ duration: .8, delay: run ? .2 + i * .05 : 0 }} />
+                      <motion.span className="h-full bg-brass" initial={false} animate={{ width: stage >= 4 ? `${castlePart}%` : "0%" }} transition={{ duration: .8, delay: run ? .45 + i * .05 : 0 }} />
                     </span>
-                    <span className="mt-1 block text-[13px] text-white/90">Vault and castle {fmt(r.ctfScore)}{r.pitchAvg !== null && ` + judges ${fmt(r.pitchAvg)} / ${f.pitchMax}`}</span>
+                    <span className="mt-1 block text-[13px] text-white/90">Vault {fmt(r.vault)} + castle {fmt(r.castle)}</span>
                   </span>
-                  <span className="text-right font-display text-[22px] font-bold text-white">{fmt(r.combined)}</span>
+                  <span className="text-right font-display text-[22px] font-bold text-white">{fmt(r.score)}</span>
                 </motion.li>
               );
             })}
           </ol>
           {rest.length === 0 && rows.length < 4 && <p className="mt-3 text-[13px] text-white/90">That's every team.</p>}
           <p className="mt-6 text-[13.5px] leading-relaxed text-white/90">
-            How it's scored: vault plus castle worth, and any judges' bonus the organisers added. The highest total wins;
-            a tie goes to the team with more CTF points.
+            How it's scored: Galleons in the vault plus what the castle is worth. The highest total wins;
+            a tie goes to the team that got there first.
             {f.publishedAt && <> Published {dateTime(f.publishedAt)}.</>}
           </p>
         </motion.section>

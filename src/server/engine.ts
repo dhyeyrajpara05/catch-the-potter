@@ -33,7 +33,7 @@ const METHODS = new Set([
   "createTeam", "importTeams", "renameTeam", "deleteTeam", "addMember", "resetPassword", "setPassword", "deleteUser",
   "postNotification", "deleteNotification", "clearAdminAlerts", "exportJSON", "importJSON", "startFresh", "loadDemo",
   "updateCue", "uploadSound", "deleteSound",
-  "bulkChallenges", "uploadFile", "updateFinals", "publishFinals", "setGoldenAssignment",
+  "bulkChallenges", "uploadFile", "publishFinals", "setGoldenAssignment",
 ]);
 const ADMIN_ONLY = new Set(["loadDemo"]);
 const TURNSTILE_METHODS = new Set(["login", "loginMember", "submitFlag"]);

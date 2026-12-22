@@ -102,10 +102,7 @@ export default function Soundboard() {
   return (
     <div className="max-w-4xl space-y-8">
       <PageHead title="Soundboard">
-        Pick the meme sound, pop-up text and animation for each moment. Each pop-up lasts exactly as long as its sound plays
-        (the clip's own length, or Max secs if the clip is longer). "Random each time" picks a different animation every time, for wrong flags and correct ones.
-        These are the event defaults; any challenge can override them in its editor
-        (Challenge library, then Edit, then Meme sounds).
+        The sound, text and animation players get for each moment. You can also set different ones for a single challenge when you edit it.
       </PageHead>
 
       <section className="space-y-4">

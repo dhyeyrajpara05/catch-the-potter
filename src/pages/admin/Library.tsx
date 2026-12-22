@@ -8,6 +8,7 @@ import { useBackend, useDB, useNow } from "../../data/store";
 import type { BulkAction, Challenge, ReleaseStatus } from "../../data/types";
 import { dateTime, fromLocalInput, toLocalInput } from "../../lib/format";
 import { PageHead } from "./Admin";
+import { Menu, MenuItem } from "./Menu";
 import { ChallengeFields } from "./ChallengeFields";
 
 const STATUS: Record<ReleaseStatus, [string, string]> = {
@@ -90,7 +91,6 @@ export default function Library() {
   const [bulkSchedule, setBulkSchedule] = useState(false);
   const nextWave = Math.max(0, ...db.waves.map((w) => w.number)) + 1;
   const inPlay = db.challenges.filter((c) => !c.archivedAt);
-  const archivedCount = db.challenges.length - inPlay.length;
   // Selection only keeps challenges that still exist and aren't archived.
   const sel = picked.filter((id) => inPlay.some((c) => c.id === id));
   const togglePick = (id: string) => setPicked((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id]);
@@ -114,14 +114,13 @@ export default function Library() {
 
   return (
     <div>
-      <PageHead title="Challenge library" actions={<><Link className="btn btn-kelp" to="../post">Post a wave</Link><Link className="btn btn-line" to="../post?mode=single">Post a single challenge</Link></>}>
-        Every challenge in play. Release drafts, reschedule, edit, hide or archive. Tick challenges to act on many at once.
-        {archivedCount > 0 && <> <Link className="font-semibold text-kelp-600 underline" to="../archive">{archivedCount} archived</Link>.</>}
+      <PageHead title="All challenges" actions={<Link className="btn btn-kelp" to="/admin/post">Add challenges</Link>}>
+        Tick challenges to release, schedule, hide or archive several at once.
       </PageHead>
       {!db.settings.startsAt && db.challenges.some((c) => releaseStatus(c, now) === "live") && (
         <p className="mb-5 rounded-[3px] border border-brass/40 bg-brass-100 px-4 py-3 text-[14px]">
           Some challenges are live, but the <b>event clock hasn't started</b>, so players can read them but can't submit flags or open hints yet.
-          Start it from the <Link className="font-semibold text-kelp-600 underline" to="..">Dashboard</Link>.
+          Start it from <Link className="lnk" to="/admin">Home</Link>.
         </p>
       )}
       <div className="mb-3 flex flex-wrap items-center gap-2" role="group" aria-label="Filter by category">
@@ -153,7 +152,7 @@ export default function Library() {
         )}
       </div>
       {sel.length > 0 && (
-        <div className="sticky top-16 z-10 mb-5 flex flex-wrap items-center gap-2 rounded-[3px] border border-kelp/40 bg-white/95 px-4 py-3 text-[14px] shadow-sm backdrop-blur" role="toolbar" aria-label="Actions for selected challenges">
+        <div className="sticky top-2 z-10 mb-5 flex flex-wrap items-center gap-2 rounded-[3px] border border-kelp/40 bg-white/95 px-4 py-3 text-[14px] shadow-sm backdrop-blur" role="toolbar" aria-label="Actions for selected challenges">
           <b className="mr-1 tabular">{sel.length} selected</b>
           <button className="btn btn-kelp btn-sm" onClick={() => bulk("release", (r) => `${plural(r.changed)} now live`)}>Release now</button>
           <button className="btn btn-line btn-sm" onClick={() => setBulkSchedule(true)}>Schedule</button>
@@ -205,12 +204,14 @@ export default function Library() {
                     </span>
                     <span className="flex flex-wrap gap-1.5">
                       {st !== "live" && <button className="btn btn-kelp btn-sm" onClick={() => run(be.setRelease(c.id, new Date().toISOString()), `"${c.title}" is live`)}>Release now</button>}
-                      <button className="btn btn-line btn-sm" onClick={() => setScheduling(c)}>Schedule</button>
-                      {st !== "draft" && <button className="btn btn-line btn-sm" onClick={() => run(be.setRelease(c.id, null), `"${c.title}" unpublished`)}>Unpublish</button>}
-                      {c.maxAttempts > 0 && <button className="btn btn-line btn-sm" title="Give every team 3 more attempts" onClick={() => run(be.addAttempts(c.id, 3), `"${c.title}" now allows ${c.maxAttempts + 3} attempts`)}>+3 attempts</button>}
                       <button className="btn btn-line btn-sm" onClick={() => setEditing(c)}>Edit</button>
-                      <button className="btn btn-line btn-sm" title="Take it out of play and off the scoreboard. Restore it any time from Archive." onClick={() => run(be.bulkChallenges("archive", [c.id]), `"${c.title}" archived`)}>Archive</button>
-                      <button className="btn btn-danger btn-sm" onClick={() => { if (confirm(`Delete "${c.title}" and its submissions? Archive keeps them instead.`)) void run(be.deleteChallenge(c.id), "Deleted"); }}>Delete</button>
+                      <Menu of={c.title}>
+                        <MenuItem onClick={() => setScheduling(c)}>{st === "live" ? "Schedule for later" : "Change the time"}</MenuItem>
+                        {st !== "draft" && <MenuItem onClick={() => run(be.setRelease(c.id, null), `"${c.title}" hidden from players`)}>Back to draft</MenuItem>}
+                        {c.maxAttempts > 0 && <MenuItem onClick={() => run(be.addAttempts(c.id, 3), `"${c.title}" now allows ${c.maxAttempts + 3} attempts`)}>Give 3 more attempts</MenuItem>}
+                        <MenuItem onClick={() => run(be.bulkChallenges("archive", [c.id]), `"${c.title}" archived`)}>Archive</MenuItem>
+                        <MenuItem danger onClick={() => { if (confirm(`Delete "${c.title}" and its submissions? Archive keeps them instead.`)) void run(be.deleteChallenge(c.id), "Deleted"); }}>Delete</MenuItem>
+                      </Menu>
                     </span>
                   </li>
                 );

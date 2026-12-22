@@ -631,32 +631,9 @@ function scoreboard(db, opts = {}) {
 }
 var vaultOf = (db, teamId) => scoreboard(db).find((r) => r.teamId === teamId)?.vault ?? 0;
 var WAVE_SIZE = 5;
-function defaultFinals() {
-  return { ctfWeight: 50, pitchMax: 10, judges: [], scores: {}, published: false, publishedAt: null, snapshot: null };
-}
-var round1 = (n) => Math.round(n * 10) / 10;
-function finalStandings(db, f = db.finals ?? defaultFinals()) {
-  const ctf = scoreboard(db);
-  const rows = ctf.map((r) => {
-    const given = f.judges.map((j) => f.scores[r.teamId]?.[j.id]).filter((v) => typeof v === "number" && Number.isFinite(v));
-    const pitchAvg = given.length ? given.reduce((a, b) => a + b, 0) / given.length : null;
-    const avg = pitchAvg === null ? null : round1(pitchAvg);
-    return {
-      rank: 0,
-      teamId: r.teamId,
-      teamName: r.teamName,
-      members: r.members.map((m) => m.name),
-      ctfScore: r.score,
-      pitchAvg: avg,
-      combined: round1(r.score + (avg ?? 0))
-    };
-  });
-  rows.sort((a, b) => b.combined - a.combined || b.ctfScore - a.ctfScore || (b.pitchAvg ?? -1) - (a.pitchAvg ?? -1) || a.teamName.localeCompare(b.teamName));
-  rows.forEach((r, i) => {
-    const p = rows[i - 1];
-    r.rank = p && p.combined === r.combined && p.ctfScore === r.ctfScore && p.pitchAvg === r.pitchAvg ? p.rank : i + 1;
-  });
-  return rows;
+var defaultFinals = () => ({ published: false, publishedAt: null, snapshot: null });
+function finalStandings(db) {
+  return scoreboard(db).map((r) => ({ rank: r.rank, teamId: r.teamId, teamName: r.teamName, members: r.members.map((m) => m.name), score: r.score, vault: r.vault, castle: r.castle }));
 }
 
 // src/data/view.ts
@@ -744,7 +721,7 @@ function publicView(db, me, now = /* @__PURE__ */ new Date()) {
     v.eggClaims = db.eggClaims.filter((e) => othersVisible(e.teamId, e.at));
   }
   if (db.finals?.published && db.finals.snapshot) {
-    v.finals = { ctfWeight: db.finals.ctfWeight, pitchMax: db.finals.pitchMax, judges: [], scores: {}, published: true, publishedAt: db.finals.publishedAt, snapshot: db.finals.snapshot };
+    v.finals = { published: true, publishedAt: db.finals.publishedAt, snapshot: db.finals.snapshot };
   } else delete v.finals;
   const liveWaves = new Set(live.map((c) => c.waveId).filter(Boolean));
   v.waves = db.waves.filter((w) => liveWaves.has(w.id));
@@ -1693,67 +1670,13 @@ var LocalBackend = class {
     const f = JSON.parse(raw);
     triggerDownload(f.dataUrl, file.name || f.name);
   }
-  async updateFinals(patch) {
-    this.requireAdmin();
-    const f = structuredClone(this.state.finals ?? defaultFinals());
-    if (patch.ctfWeight !== void 0) {
-      const w = Math.round(Number(patch.ctfWeight));
-      if (!Number.isFinite(w) || w < 0 || w > 100) throw new BackendError("The CTF share must be between 0 and 100%.");
-      f.ctfWeight = w;
-    }
-    if (patch.pitchMax !== void 0) {
-      const m = Number(patch.pitchMax);
-      if (!Number.isFinite(m) || m < 1 || m > 1e3) throw new BackendError("The top judge score must be between 1 and 1000.");
-      f.pitchMax = m;
-    }
-    if (patch.judges !== void 0) {
-      if (!Array.isArray(patch.judges) || patch.judges.length > 20) throw new BackendError("Add up to 20 judges.");
-      const seen = /* @__PURE__ */ new Set();
-      f.judges = patch.judges.map((j) => {
-        const name = String(j?.name ?? "").trim().slice(0, 60);
-        if (!name) throw new BackendError("Every judge needs a name.");
-        let id = String(j?.id ?? "");
-        if (!/^j-[a-z0-9]{4,20}$/.test(id) || seen.has(id)) id = randomId("j-");
-        seen.add(id);
-        return { id, name };
-      });
-    }
-    if (patch.scores !== void 0) {
-      if (!patch.scores || typeof patch.scores !== "object") throw new BackendError("Those scores couldn't be read.");
-      f.scores = {};
-      for (const [teamId, byJudge] of Object.entries(patch.scores)) {
-        if (!this.state.teams.some((t) => t.id === teamId) || !byJudge || typeof byJudge !== "object") continue;
-        for (const [judgeId, raw] of Object.entries(byJudge)) {
-          if (raw === null || raw === void 0 || raw === "") continue;
-          const v = Number(raw);
-          if (!Number.isFinite(v)) continue;
-          (f.scores[teamId] ??= {})[judgeId] = v;
-        }
-      }
-    }
-    for (const [teamId, byJudge] of Object.entries(f.scores)) {
-      for (const [judgeId, v] of Object.entries(byJudge)) {
-        if (!f.judges.some((j) => j.id === judgeId)) {
-          delete byJudge[judgeId];
-          continue;
-        }
-        if (v < 0 || v > f.pitchMax) {
-          const team = this.state.teams.find((t) => t.id === teamId)?.name ?? "a team";
-          throw new BackendError(`Judge scores must be between 0 and ${f.pitchMax}. Check ${team}.`);
-        }
-      }
-      if (!Object.keys(byJudge).length) delete f.scores[teamId];
-    }
-    this.commit((d) => {
-      d.finals = f;
-    });
-  }
   async publishFinals(publish) {
     this.requireAdmin();
-    const f = structuredClone(this.state.finals ?? defaultFinals());
+    const old = this.state.finals ?? defaultFinals();
+    const f = { published: old.published, publishedAt: old.publishedAt, snapshot: old.snapshot };
     if (publish) {
       if (!this.state.teams.length) throw new BackendError("There are no teams to rank yet.");
-      f.snapshot = finalStandings(this.state, f);
+      f.snapshot = finalStandings(this.state);
       const first = !f.published;
       f.published = true;
       f.publishedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -1946,7 +1869,6 @@ var LocalBackend = class {
     d.types = old.types;
     d.soundboard = old.soundboard;
     d.war = newWar(structuredClone(warOf(old).config));
-    if (old.finals) d.finals = { ...old.finals, scores: {}, published: false, publishedAt: null, snapshot: null };
     this.state = d;
     this.persist();
     this.storage.setItem(SESSION, me.id);
@@ -2015,7 +1937,6 @@ var METHODS = /* @__PURE__ */ new Set([
   "deleteSound",
   "bulkChallenges",
   "uploadFile",
-  "updateFinals",
   "publishFinals",
   "setGoldenAssignment"
 ]);

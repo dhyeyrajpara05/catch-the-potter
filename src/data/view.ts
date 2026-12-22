@@ -116,9 +116,9 @@ export function publicView(db: DB, me: User | null, now = new Date()): DB {
   if (db.eggClaims) {
     v.eggClaims = db.eggClaims.filter((e) => othersVisible(e.teamId, e.at));
   }
-  // Final results: nothing (not even judges or draft scores) until the admin publishes; then only the frozen standings.
+  // Final results: nothing until the admin publishes; then only the frozen standings.
   if (db.finals?.published && db.finals.snapshot) {
-    v.finals = { ctfWeight: db.finals.ctfWeight, pitchMax: db.finals.pitchMax, judges: [], scores: {}, published: true, publishedAt: db.finals.publishedAt, snapshot: db.finals.snapshot };
+    v.finals = { published: true, publishedAt: db.finals.publishedAt, snapshot: db.finals.snapshot };
   } else delete v.finals;
   // Waves are only labels; hide waves that have nothing live yet so their existence doesn't leak.
   const liveWaves = new Set(live.map((c) => c.waveId).filter(Boolean));

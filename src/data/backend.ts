@@ -80,9 +80,7 @@ export interface Backend {
   downloadFile(file: ChallengeFile): Promise<void>;
   /** Golden ticket: fix which reward set a team gets (setId null = draw at random when the team solves). */
   setGoldenAssignment(challengeId: string, teamId: string, setId: string | null): Promise<void>;
-  /** Final results: weighting, judges and pitch scores. Players see nothing until publishFinals(true). */
-  updateFinals(patch: Partial<Pick<Finals, "ctfWeight" | "pitchMax" | "judges" | "scores">>): Promise<void>;
-  /** Publishes (freezes and shows) or hides the final results page. */
+  /** Shows (or hides) the final results. Publishing freezes the standings as they are now. */
   publishFinals(publish: boolean): Promise<void>;
   parseChallengeFile(text: string): ParsedFile;
   // admin: people
@@ -940,63 +938,13 @@ export class LocalBackend implements Backend {
     triggerDownload(f.dataUrl, file.name || f.name);
   }
 
-  async updateFinals(patch: Partial<Pick<Finals, "ctfWeight" | "pitchMax" | "judges" | "scores">>) {
-    this.requireAdmin();
-    const f: Finals = structuredClone(this.state.finals ?? defaultFinals());
-    if (patch.ctfWeight !== undefined) {
-      const w = Math.round(Number(patch.ctfWeight));
-      if (!Number.isFinite(w) || w < 0 || w > 100) throw new BackendError("The CTF share must be between 0 and 100%.");
-      f.ctfWeight = w;
-    }
-    if (patch.pitchMax !== undefined) {
-      const m = Number(patch.pitchMax);
-      if (!Number.isFinite(m) || m < 1 || m > 1000) throw new BackendError("The top judge score must be between 1 and 1000.");
-      f.pitchMax = m;
-    }
-    if (patch.judges !== undefined) {
-      if (!Array.isArray(patch.judges) || patch.judges.length > 20) throw new BackendError("Add up to 20 judges.");
-      const seen = new Set<string>();
-      f.judges = patch.judges.map((j) => {
-        const name = String(j?.name ?? "").trim().slice(0, 60);
-        if (!name) throw new BackendError("Every judge needs a name.");
-        let id = String(j?.id ?? "");
-        if (!/^j-[a-z0-9]{4,20}$/.test(id) || seen.has(id)) id = randomId("j-");
-        seen.add(id);
-        return { id, name };
-      });
-    }
-    if (patch.scores !== undefined) {
-      if (!patch.scores || typeof patch.scores !== "object") throw new BackendError("Those scores couldn't be read.");
-      f.scores = {};
-      for (const [teamId, byJudge] of Object.entries(patch.scores)) {
-        if (!this.state.teams.some((t) => t.id === teamId) || !byJudge || typeof byJudge !== "object") continue;
-        for (const [judgeId, raw] of Object.entries(byJudge)) {
-          if (raw === null || raw === undefined || (raw as unknown) === "") continue;
-          const v = Number(raw);
-          if (!Number.isFinite(v)) continue;
-          (f.scores[teamId] ??= {})[judgeId] = v;
-        }
-      }
-    }
-    // Scores must fit the current judges and scale, whichever of them just changed.
-    for (const [teamId, byJudge] of Object.entries(f.scores)) {
-      for (const [judgeId, v] of Object.entries(byJudge)) {
-        if (!f.judges.some((j) => j.id === judgeId)) { delete byJudge[judgeId]; continue; }
-        if (v < 0 || v > f.pitchMax) {
-          const team = this.state.teams.find((t) => t.id === teamId)?.name ?? "a team";
-          throw new BackendError(`Judge scores must be between 0 and ${f.pitchMax}. Check ${team}.`);
-        }
-      }
-      if (!Object.keys(byJudge).length) delete f.scores[teamId];
-    }
-    this.commit((d) => { d.finals = f; });
-  }
   async publishFinals(publish: boolean) {
     this.requireAdmin();
-    const f: Finals = structuredClone(this.state.finals ?? defaultFinals());
+    const old = this.state.finals ?? defaultFinals();
+    const f: Finals = { published: old.published, publishedAt: old.publishedAt, snapshot: old.snapshot };
     if (publish) {
       if (!this.state.teams.length) throw new BackendError("There are no teams to rank yet.");
-      f.snapshot = finalStandings(this.state, f);
+      f.snapshot = finalStandings(this.state);
       const first = !f.published;
       f.published = true;
       f.publishedAt = new Date().toISOString();
@@ -1148,8 +1096,6 @@ export class LocalBackend implements Backend {
     d.types = old.types;
     d.soundboard = old.soundboard;
     d.war = newWar(structuredClone(warOf(old).config));
-    // Keep the judging panel and weighting; scores and published results belong to the old event.
-    if (old.finals) d.finals = { ...old.finals, scores: {}, published: false, publishedAt: null, snapshot: null };
     this.state = d; this.persist();
     this.storage.setItem(SESSION, me.id);
     this.emit();

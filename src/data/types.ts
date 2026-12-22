@@ -209,32 +209,22 @@ export interface DB {
   demo: boolean;
   /** Left over from the removed testing page in older saved data; never sent to anyone. */
   tester?: { passwordHash: string; passwordSalt: string } | null;
-  /** Final results . Players only receive it once the admin publishes it. */
+  /** Final results. Players only receive it once the admin publishes it. */
   finals?: Finals;
 }
 
-export interface Judge { id: string; name: string }
 /** One team's line on the final results page. */
 export interface FinalRow {
   rank: number;
   teamId: string;
   teamName: string;
   members: string[];
-  /** CTF points (after hint costs), exactly as on the scoreboard. */
-  ctfScore: number;
-  /** Average of the judges' pitch scores, or null if no judge scored the team. */
-  pitchAvg: number | null;
-  /** CTF points + judges' average. Highest wins. */
-  combined: number;
+  /** Same as the scoreboard: vault + castle. Highest wins. */
+  score: number;
+  vault: number;
+  castle: number;
 }
 export interface Finals {
-  /** Unused since the final score became CTF points + judges' average. Kept so older saved data still reads. */
-  ctfWeight: number;
-  /** Highest score a judge can give a pitch. */
-  pitchMax: number;
-  judges: Judge[];
-  /** scores[teamId][judgeId] = that judge's pitch score. */
-  scores: Record<string, Record<string, number>>;
   published: boolean;
   publishedAt: string | null;
   /** The standings frozen at the moment of publishing: what players see. */

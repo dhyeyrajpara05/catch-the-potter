@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { THEME_INFO, ThemeArt } from "../../components/themes";
 import { Empty, TypeChip, useRun, useToast } from "../../components/ui";
 import { solveCounts } from "../../data/scoring";
@@ -27,15 +26,14 @@ export default function Archive() {
 
   return (
     <div>
-      <PageHead title="Archive" actions={<Link className="btn btn-line" to="../library">Back to the library</Link>}>
-        Archived challenges are hidden from players and their points stop counting on the scoreboard, but nothing is deleted.
-        Restore one and it comes back exactly as it was, with its solves counting again.
+      <PageHead title="Archive">
+        Out of play: players can't see these and they don't count for points. Restore one and it comes back exactly as it was.
       </PageHead>
       {list.length === 0 ? (
         <Empty title="Nothing archived">Archive a challenge from the library to take it out of play without deleting it.</Empty>
       ) : (
         <>
-          <div className="sticky top-16 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-[3px] border border-fin-200 bg-white/95 px-4 py-3 text-[14px] shadow-sm backdrop-blur">
+          <div className="sticky top-2 z-10 mb-4 flex flex-wrap items-center gap-2 rounded-[3px] border border-fin-200 bg-white/95 px-4 py-3 text-[14px] shadow-sm backdrop-blur">
             <label className="mr-2 flex cursor-pointer items-center gap-2">
               <input type="checkbox" className="h-4 w-4 accent-[#1F7A5C]" checked={all} onChange={(e) => setPicked(e.target.checked ? list.map((c) => c.id) : [])} />
               {sel.length ? <b className="tabular">{sel.length} selected</b> : `Select all (${list.length})`}

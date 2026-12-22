@@ -129,34 +129,9 @@ export function solveCounts(db: DB): Map<string, number> {
 
 export const WAVE_SIZE = 5;
 
-export function defaultFinals(): Finals {
-  return { ctfWeight: 50, pitchMax: 10, judges: [], scores: {}, published: false, publishedAt: null, snapshot: null };
-}
+export const defaultFinals = (): Finals => ({ published: false, publishedAt: null, snapshot: null });
 
-const round1 = (n: number) => Math.round(n * 10) / 10;
-
-/**
- * Final standings = CTF points + the judges' average pitch score.
- *  - CTF: the team's points exactly as on the scoreboard (after hint costs).
- *  - Pitch: the average of the judges who scored the team (0 if none did).
- *  - Ties: higher combined, then higher CTF points, then higher pitch, then team name.
- */
-export function finalStandings(db: DB, f: Finals = db.finals ?? defaultFinals()): FinalRow[] {
-  const ctf = scoreboard(db);
-  const rows = ctf.map((r) => {
-    const given = f.judges.map((j) => f.scores[r.teamId]?.[j.id]).filter((v): v is number => typeof v === "number" && Number.isFinite(v));
-    const pitchAvg = given.length ? given.reduce((a, b) => a + b, 0) / given.length : null;
-    const avg = pitchAvg === null ? null : round1(pitchAvg);
-    return {
-      rank: 0, teamId: r.teamId, teamName: r.teamName, members: r.members.map((m) => m.name),
-      ctfScore: r.score, pitchAvg: avg, combined: round1(r.score + (avg ?? 0)),
-    };
-  });
-  rows.sort((a, b) => b.combined - a.combined || b.ctfScore - a.ctfScore || (b.pitchAvg ?? -1) - (a.pitchAvg ?? -1) || a.teamName.localeCompare(b.teamName));
-  // Teams with exactly the same combined, CTF and pitch share a rank.
-  rows.forEach((r, i) => {
-    const p = rows[i - 1];
-    r.rank = p && p.combined === r.combined && p.ctfScore === r.ctfScore && p.pitchAvg === r.pitchAvg ? p.rank : i + 1;
-  });
-  return rows;
+/** Final standings: the scoreboard as it stands. A tie goes to the team that got there first. */
+export function finalStandings(db: DB): FinalRow[] {
+  return scoreboard(db).map((r) => ({ rank: r.rank, teamId: r.teamId, teamName: r.teamName, members: r.members.map((m) => m.name), score: r.score, vault: r.vault, castle: r.castle }));
 }

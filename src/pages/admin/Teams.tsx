@@ -7,11 +7,12 @@ import { scoreboard } from "../../data/scoring";
 import { useBackend, useDB } from "../../data/store";
 import { downloadText, toCSV } from "../../lib/format";
 import { PageHead } from "./Admin";
+import { Menu, MenuItem } from "./Menu";
 
 function CredentialSheet({ creds, onClose }: { creds: Credential[] | null; onClose: () => void }) {
   return (
     <Modal open={!!creds} onClose={onClose} title="Login details" wide>
-      <p className="text-[14.5px] text-deep/80">Download or print these now. You can also look them up later under Teams &amp; members, until a member picks their own password.</p>
+      <p className="text-[14.5px] text-deep/80">Download or print these now. You can also look them up later on the Teams page, until a member picks their own password.</p>
       <div className="mt-4 max-h-80 overflow-y-auto rounded-[3px] border border-fin-200">
         <table className="w-full text-[14px]">
           <thead className="sticky top-0 bg-aqua-200"><tr className="text-left text-[13.5px] text-deep/80"><th className="px-4 py-2 font-medium">Team</th><th className="font-medium">Member</th><th className="font-medium">Username</th><th className="font-medium">Password</th></tr></thead>
@@ -65,7 +66,7 @@ function SetPasswordModal({ user, onClose, onDone }: { user: User | null; onClos
 function PasswordCell({ u, showAll }: { u: User; showAll: boolean }) {
   const toast = useToast();
   const [show, setShow] = useState(false);
-  if (!u.issuedPassword) return <span className="text-[13.5px] text-deep/80" title="Members' own passwords are stored only as a one-way hash, so nobody can read them. Use New password if they forgot it.">Chose their own</span>;
+  if (!u.issuedPassword) return <span className="text-[13.5px] text-deep/80" title="Members' own passwords are stored only as a one-way hash, so nobody can read them. Use New password if they forgot it.">Chose their own password</span>;
   const visible = show || showAll;
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -104,12 +105,28 @@ export default function Teams() {
 
   return (
     <div>
-      <PageHead title="Teams & members" actions={<button className="btn btn-line" onClick={() => setCsvOpen(true)}>Import teams from CSV</button>}>
-        Register each team with its members. Members log in by picking their team and their name.
+      <PageHead title="Teams and logins" actions={<button className="btn btn-line" onClick={() => setCsvOpen(true)}>Import teams from CSV</button>}>
+        Members log in by picking their team and their name.
       </PageHead>
-      <section className="panel mb-6 p-5">
-        <h2 className="text-[17px] font-semibold">Passwords</h2>
-        <p className="mt-1 text-[14px] text-deep/80">
+      <details key={String(!db.teams.length)} open={!db.teams.length} className="panel mb-3 px-6 py-4">
+        <summary className="cursor-pointer text-[20px] font-bold">Add a team</summary><form onSubmit={create}>
+        <p className="mt-1 text-[14px] text-deep/80">Each team has up to {db.settings.teamSize} members. Every member gets their own login and plays for the team.</p>
+        <div className="mt-4 grid gap-4 md:grid-cols-[1fr_2fr]">
+          <div><label className="label" htmlFor="tn">Team name</label><input id="tn" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Midnight Owls" required /></div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {Array.from({ length: db.settings.teamSize }).map((_, i) => (
+              <div key={i}><label className="label" htmlFor={`m${i}`}>Member {i + 1}</label>
+                <input id={`m${i}`} className="field" value={members[i] ?? ""} placeholder="Full name" required={i === 0}
+                  onChange={(e) => setMembers((m) => { const x = [...m]; x[i] = e.target.value; return x; })} /></div>
+            ))}
+          </div>
+        </div>
+        <button className="btn btn-kelp mt-4">Add team</button>
+      </form></details>
+
+      <details className="panel mb-6 px-6 py-4">
+        <summary className="cursor-pointer text-[20px] font-bold">Passwords</summary>
+        <p className="mt-3 text-[14px] text-deep/80">
           New logins get a random 16-character password. You can see every password you gave out until that member picks their own,
           and you can set a new one for anyone who forgets theirs.
         </p>
@@ -122,23 +139,7 @@ export default function Teams() {
           <button className="btn btn-line btn-sm" disabled={!players.length} onClick={() => downloadText("catch-the-potter-logins.csv", toCSV([["team", "member", "username", "password"],
             ...players.map((u) => [db.teams.find((t) => t.id === u.teamId)?.name ?? "", u.displayName, u.username, u.issuedPassword ?? "(chose their own)"])]), "text/csv")}>Download all logins (CSV)</button>
         </div>
-      </section>
-
-      <form onSubmit={create} className="panel mb-8 p-5">
-        <h2 className="text-[17px] font-semibold">Register a team</h2>
-        <p className="mt-1 text-[14px] text-deep/80">Each team has up to {db.settings.teamSize} members. Every member gets their own login and plays for the team.</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-[1fr_2fr]">
-          <div><label className="label" htmlFor="tn">Team name</label><input id="tn" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Kelp Capital" required /></div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {Array.from({ length: db.settings.teamSize }).map((_, i) => (
-              <div key={i}><label className="label" htmlFor={`m${i}`}>Member {i + 1}</label>
-                <input id={`m${i}`} className="field" value={members[i] ?? ""} placeholder="Full name" required={i === 0}
-                  onChange={(e) => setMembers((m) => { const x = [...m]; x[i] = e.target.value; return x; })} /></div>
-            ))}
-          </div>
-        </div>
-        <button className="btn btn-kelp mt-4">Register team</button>
-      </form>
+      </details>
 
       {db.teams.length === 0 ? <Empty title="No teams yet">Create a team above, or import them all from a CSV.</Empty> : (
         <ul className="grid gap-4 xl:grid-cols-2">
@@ -158,12 +159,14 @@ export default function Teams() {
                       const m = r?.members.find((x) => x.userId === u.id);
                       return (
                         <tr key={u.id} className="border-t border-fin-200/60">
-                          <td className="py-2">{u.displayName}<span className="block font-mono text-[13px] text-deep/80">{u.username}{u.mustChangePassword && " (must change at login)"}</span>
+                          <td className="py-2">{u.displayName}<span className="block break-all font-mono text-[13px] text-deep/80">{u.username}{u.mustChangePassword && " (must change at login)"}</span>
                             <span className="mt-0.5 block"><PasswordCell u={u} showAll={showAll} /></span></td>
                           <td className="tabular whitespace-nowrap text-right">{m?.points ?? 0} pts</td>
                           <td className="whitespace-nowrap pl-3 text-right">
-                            <button className="btn btn-line btn-sm" onClick={() => setSettingPw(u)}>New password</button>{" "}
-                            <button className="btn btn-danger btn-sm" aria-label={`Remove ${u.displayName}`} onClick={() => { if (confirm(`Remove ${u.displayName}? Their solves stay with the team.`)) void run(be.deleteUser(u.id), `${u.displayName} removed`); }}>Remove</button>
+                            <span className="inline-block text-left"><Menu label="Edit" of={u.displayName}>
+                              <MenuItem onClick={() => setSettingPw(u)}>New password</MenuItem>
+                              <MenuItem danger onClick={() => { if (confirm(`Remove ${u.displayName}? Their solves stay with the team.`)) void run(be.deleteUser(u.id), `${u.displayName} removed`); }}>Remove from team</MenuItem>
+                            </Menu></span>
                           </td>
                         </tr>
                       );
@@ -183,7 +186,7 @@ export default function Teams() {
       <Modal open={csvOpen} onClose={() => { setCsvOpen(false); setCsvErrors([]); }} title="Import teams from CSV" wide>
         <p className="text-[14.5px] text-deep/80">One team per row: <code className="font-mono">team,member1,member2,member3</code>. A header row is optional. Teams can have more or fewer than three members.</p>
         <label className="btn btn-line btn-sm mt-4 cursor-pointer">Choose a file<input type="file" accept=".csv,text/csv" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); }} /></label>
-        <textarea className="field mt-3 h-44 font-mono text-[13px]" value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={"team,member1,member2,member3\nKelp Capital,Aarav Shah,Meera Iyer,Kabir Rao"} aria-label="Teams CSV" />
+        <textarea className="field mt-3 h-44 font-mono text-[13px]" value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={"team,member1,member2,member3\nMidnight Owls,Aarav Shah,Meera Iyer,Kabir Rao"} aria-label="Teams CSV" />
         {csvErrors.length > 0 && <ul className="mt-3 list-disc rounded-[3px] bg-brass-100 py-3 pl-8 pr-4 text-[14px]">{csvErrors.map((e) => <li key={e}>{e}</li>)}</ul>}
         <div className="mt-5 flex justify-end gap-2">
           <button className="btn btn-line" onClick={() => setCsvOpen(false)}>Cancel</button>

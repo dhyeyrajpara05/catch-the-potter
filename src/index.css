@@ -77,6 +77,19 @@
 .night .bg-white { background-color: rgb(255 240 205 / .06); } .night .bg-kelp-100 { background-color: rgb(80 140 70 / .20); } .night .bg-coral-100 { background-color: rgb(180 50 35 / .24); } .night .bg-aqua-200 { background-color: rgb(var(--trim) / .10); }
 .night .bg-white, .night .bg-kelp-100, .night .bg-coral-100, .night .bg-aqua-200 { --ink: 236 224 198; --good: 143 205 130; --bad: 240 128 108; }
 :where(.bg-brass, .bg-white, .bg-kelp-100, .bg-coral-100, .bg-brass-100, .bg-aqua-200, .hud), button:where(.bg-brass, .bg-white, .bg-kelp-100, .bg-coral-100, .bg-brass-100, .bg-aqua-200, .hud), a:where(.bg-brass, .bg-white, .bg-kelp-100, .bg-coral-100, .bg-brass-100, .bg-aqua-200, .hud), input:where(.bg-brass, .bg-white, .bg-kelp-100, .bg-coral-100, .bg-brass-100, .bg-aqua-200, .hud) { color: rgb(var(--ink)); }
+/* The organisers' side: same ink and gold, none of the theatre. Plain type, flat cards, quiet buttons. */
+.admin { background: #15171d; font-size: 17px; }
+.admin h1, .admin h2, .admin h3, .admin .label, .admin .btn, .admin .font-display { font-family: "Alegreya", serif; letter-spacing: 0; }
+.admin .panel { background: #F3ECDA; border: 1px solid #C9B88F; border-radius: 10px; box-shadow: none; --tw-divide-opacity: 1; }
+.admin .field { background: #FFFBF1; border-color: #A8956A; border-radius: 6px; box-shadow: none; font-size: 16.5px; }
+.admin .label { font-size: 15.5px; }
+.admin .btn { border-radius: 6px; box-shadow: none; text-shadow: none; font-size: 16px; padding: .55rem 1.05rem; }
+.admin .btn-sm { font-size: 15px; padding: .32rem .8rem; }
+.admin .btn-kelp { background: #2F5B33; border-color: #2F5B33; } .admin .btn-brass { background: #D9AE55; border-color: #D9AE55; }
+.admin .btn-line { background: #FFFBF1; border-color: #A8956A; } .admin .btn-danger { background: #FFF6EE; border-color: #A33B2E; }
+.admin .btn-ghost-light { background: transparent; border-color: #4a4f5e; } .admin .btn-blue { background: #213A5B; } .admin .btn-red { background: #7d1f17; }
+.admin .panel:has(.menu[open]) { z-index: 20; } .menu summary::-webkit-details-marker { display: none; }
+.admin .rounded-\[3px\] { border-radius: 8px; }
 /* Newsprint: greyer and rougher than parchment, set in seventeenth-century types. */
 .newsprint { --ink: 34 27 18; --good: 38 84 32; --bad: 122 24 16; --amber: 98 64 8; color: rgb(var(--ink)); position: relative; background: linear-gradient(90deg, rgb(60 44 18 / .20), transparent 5% 95%, rgb(60 44 18 / .22)), linear-gradient(transparent 49.7%, rgb(50 36 14 / .20) 50%, rgb(255 250 230 / .28) 50.3%, transparent 51.4%), var(--fibre), #D8CBA8; box-shadow: 0 24px 60px -18px rgb(0 0 0 / .95), inset 0 0 70px rgb(92 66 24 / .32); }
 .masthead { font-family: "IM Fell English SC", serif; line-height: .95; letter-spacing: -.01em; color: #1c150c; }
@@ -145,3 +158,11 @@
 @media (prefers-reduced-motion: reduce) {
   .golden-card, .golden-shine::after, .golden-twinkle { animation: none; }
 }
+/* The broom race */
+@keyframes bob { 50% { transform: translateY(-5px) rotate(-1.5deg); } }
+.hover-bob { animation: bob 3.2s ease-in-out infinite; }
+@keyframes cape { 50% { transform: skewY(5deg) scaleX(1.05); } }
+.cape { animation: cape .9s ease-in-out infinite; transform-origin: 80px 26px; }
+@keyframes drift { to { transform: translateX(14%); } }
+.drift { animation: drift 60s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .hover-bob, .cape, .drift { animation: none; } }

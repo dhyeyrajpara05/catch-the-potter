@@ -19,7 +19,7 @@ export function NotificationsAdmin() {
   const alerts = db.adminAlerts ?? [];
   return (
     <div className="max-w-3xl">
-      <PageHead title="Notifications">Messages appear on every player's Notifications page, pop up while they play, and show as an unread badge.</PageHead>
+      <PageHead title="News">An owl brings it to every team, whatever page they're on.</PageHead>
       {alerts.length > 0 && (
         <section className="mb-8 rounded-[3px] border border-coral/40 bg-coral-100 p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -43,7 +43,7 @@ export function NotificationsAdmin() {
       )}
       <form className="panel space-y-4 p-5" onSubmit={(e) => {
         e.preventDefault();
-        void run(be.postNotification(title, body, level), "Notification sent").then((ok) => { if (ok) { setTitle(""); setBody(""); setLevel("info"); } });
+        void run(be.postNotification(title, body, level), "The owl is on its way").then((ok) => { if (ok) { setTitle(""); setBody(""); setLevel("info"); } });
       }}>
         <div><label className="label" htmlFor="nt">Title</label><input id="nt" className="field" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Wave 2 drops in 10 minutes" /></div>
         <div><label className="label" htmlFor="nb">Message</label><textarea id="nb" className="field h-24" value={body} onChange={(e) => setBody(e.target.value)} placeholder="Details for the teams" /></div>
@@ -55,7 +55,7 @@ export function NotificationsAdmin() {
               </label>
             ))}
           </fieldset>
-          <button className="btn btn-kelp" disabled={!title.trim() && !body.trim()}>Send notification</button>
+          <button className="btn btn-kelp" disabled={!title.trim() && !body.trim()}>Send by owl</button>
         </div>
       </form>
       <h2 className="mb-3 mt-8 text-[17px] font-semibold">Sent</h2>
@@ -63,7 +63,7 @@ export function NotificationsAdmin() {
         {db.notifications.map((n) => (
           <li key={n.id} className={`panel flex items-start justify-between gap-4 px-5 py-3.5 text-[14.5px] ${n.level === "important" ? "border-coral/40" : ""}`}>
             <span><span className="text-[13.5px] text-deep/80">{ago(n.at, now)}{n.level === "important" && ", important"}</span><br /><b>{n.title}</b> {n.body}</span>
-            <button className="btn btn-danger btn-sm" onClick={() => run(be.deleteNotification(n.id), "Notification deleted")}>Delete</button>
+            <button className="btn btn-danger btn-sm" onClick={() => run(be.deleteNotification(n.id), "News deleted")}>Delete</button>
           </li>
         ))}
         {db.notifications.length === 0 && <li className="text-[14px] text-deep/80">Nothing sent yet.</li>}
@@ -92,8 +92,8 @@ export function Submissions() {
   const shared = new Set([...byValue].filter(([, v]) => v.size > 1).map(([k]) => k));
   return (
     <div>
-      <PageHead title="Submissions" actions={<button className="btn btn-line" onClick={() => downloadText("catch-the-potter-submissions.csv", toCSV([["time", "team", "member", "challenge", "submitted", "correct"], ...list.map((s) => [s.at, teams.get(s.teamId) ?? "", users.get(s.userId)?.displayName ?? "", chs.get(s.challengeId) ?? "", s.value, String(s.correct)])]), "text/csv")}>Export CSV</button>}>
-        Every flag submitted, newest first. Correct flags are never stored as typed. Wrong answers typed by more than one team are marked for review.
+      <PageHead title="Submitted flags" actions={<button className="btn btn-line" onClick={() => downloadText("catch-the-potter-submissions.csv", toCSV([["time", "team", "member", "challenge", "submitted", "correct"], ...list.map((s) => [s.at, teams.get(s.teamId) ?? "", users.get(s.userId)?.displayName ?? "", chs.get(s.challengeId) ?? "", s.value, String(s.correct)])]), "text/csv")}>Export CSV</button>}>
+        Newest first. The same wrong answer from two teams is marked "Shared answer": they may be sharing.
       </PageHead>
       <div className="mb-4 flex flex-wrap gap-3">
         <select className="field w-auto" value={team} onChange={(e) => setTeam(e.target.value)} aria-label="Team"><option value="all">All teams</option>{db.teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
@@ -132,7 +132,7 @@ export function Settings() {
   const [confirmFresh, setConfirmFresh] = useState(false);
   return (
     <div className="max-w-3xl space-y-6">
-      <PageHead title="Settings" />
+      <PageHead title="Event settings" />
       <form className="panel grid gap-4 p-6 sm:grid-cols-2" onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -151,7 +151,7 @@ export function Settings() {
         <div><label className="label" htmlFor="size">Members per team</label><input id="size" name="size" type="number" min={1} max={8} className="field" defaultValue={s.teamSize} /></div>
         <div><label className="label" htmlFor="spm">Flag attempts per team per challenge per minute</label><input id="spm" name="spm" type="number" min={1} className="field" defaultValue={s.submissionsPerMinute} /></div>
         <button className="btn btn-kelp justify-self-start">Save settings</button>
-        <p className="text-[13px] text-deep/80 sm:col-span-2">Start, extend and end the clock from the dashboard.</p>
+        <p className="text-[13px] text-deep/80 sm:col-span-2">Start, extend and end the clock from Home.</p>
       </form>
 
       <section className="panel p-6">
@@ -184,18 +184,6 @@ export function Settings() {
             <button className="btn btn-line">Add category</button>
           </form>
         )}
-      </section>
-
-      <section className="panel p-6">
-        <h2 className="text-[17px] font-semibold">Scoreboard</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button className="btn btn-line" onClick={() => run(be.updateSettings({ scoreboardVisible: !s.scoreboardVisible }), s.scoreboardVisible ? "Scoreboard hidden from players" : "Scoreboard visible")}>
-            {s.scoreboardVisible ? "Hide scoreboard from players" : "Show scoreboard to players"}</button>
-          {s.freezeAt
-            ? <button className="btn btn-line" onClick={() => run(be.updateSettings({ freezeAt: null }), "Scoreboard unfrozen")}>Unfreeze scoreboard</button>
-            : <button className="btn btn-line" onClick={() => run(be.updateSettings({ freezeAt: new Date().toISOString() }), "Scoreboard frozen for players")}>Freeze scoreboard now</button>}
-        </div>
-        <p className="mt-2 text-[13px] text-deep/80">Freezing keeps the last stretch a surprise until the reveal. Admins always see live scores.</p>
       </section>
 
       <section className="panel p-6">
@@ -234,7 +222,7 @@ function ClockLength({ minutes }: { minutes: number }) {
       <input id="dur" name="dur" type="number" min={10} className="field" defaultValue={minutes || 180} disabled={unlimited} />
       <label className="mt-1.5 flex items-center gap-2 text-[13px]">
         <input type="checkbox" name="unlimited" checked={unlimited} onChange={(e) => setUnlimited(e.target.checked)} />
-        No time limit (runs until you press End now)
+        No time limit (runs until you end the event)
       </label>
     </div>
   );
